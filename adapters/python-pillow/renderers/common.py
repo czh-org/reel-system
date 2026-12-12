@@ -1,4 +1,4 @@
-"""各渲染器共用的版式：大标题、强调条和铺满安全区的卡片。"""
+"""各渲染器共用的版式：纯文字标题和内容驱动的卡片。"""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ def span(progress: float, start: float, end: float, ease: str = "eout") -> float
 
 
 def below_title(canvas: Canvas, theme: Theme, title: str | None) -> View:
-    """标题用 title 层级，下面留一条主色短杠，其余区域交给画面。"""
+    """标题只用 title 层级的纯文字，下面留一档栅格空隙，不加装饰线。"""
     stage = canvas.stage_view().inset(canvas.space("xs"))
     if not title:
         return stage
@@ -25,13 +25,7 @@ def below_title(canvas: Canvas, theme: Theme, title: str | None) -> View:
         anchor="mt",
         max_width=stage.w * 0.94,
     )
-    block = canvas.role_block("title")
-    canvas.round_rect(
-        (stage.cx - canvas.space("lg"), stage.y + block - canvas.space("xs"), canvas.space("2xl"), canvas.space("xs")),
-        canvas.space("xs"),
-        fill=theme.rgba("primary"),
-    )
-    used = block + canvas.space("md")
+    used = canvas.role_block("title") + canvas.space("md")
     return View(stage.x, stage.y + used, stage.w, max(1, stage.h - used))
 
 
