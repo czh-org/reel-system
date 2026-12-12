@@ -40,7 +40,7 @@ PANELS = [
     ("mechanisms", "micro-view", 0.7, "显微视野"),
 ]
 COLUMNS = 4
-PIXEL_SCALE = 0.5
+PIXEL_SCALE = 0.56
 DURATION = 6.0
 LIMIT = 240 * 1024
 

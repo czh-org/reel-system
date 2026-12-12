@@ -64,7 +64,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| [specs/DESIGN.md](specs/DESIGN.md) | 浅色编辑感解释型动效、色彩角色、字体、画幅、时长、密度 |
+| [specs/DESIGN.md](specs/DESIGN.md) | 浅色编辑感解释型动效、色彩角色、字号阶梯、画幅、时长、密度 |
 | [Never-list](specs/DESIGN.md#never-list绝不做的事) | 绝不做的事 |
 | [specs/AGENTS.md](specs/AGENTS.md) | 给任意模型的精简入口 |
 | [specs/REVIEW_CHECKLIST.md](specs/REVIEW_CHECKLIST.md) | 编导和设计师的看片清单 |

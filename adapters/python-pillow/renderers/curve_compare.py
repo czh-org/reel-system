@@ -122,4 +122,4 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
         x = view.cx - pill_w / 2
         y = view.bottom - pill_h - canvas.px(8)
         canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
-        canvas.draw_text(label, (view.cx, y + pill_h / 2), role="body", color=theme.rgb("onColor"), anchor="mm")
+        canvas.draw_text(label, (view.cx, y + pill_h / 2), role="body", color=canvas.text_on(theme.rgb("ink")), anchor="mm")

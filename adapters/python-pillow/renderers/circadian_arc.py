@@ -53,7 +53,7 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
             probe = canvas.draw_text(phase["label"], (point[0], label_y), role="subtitle", color=theme.rgb("onColor"), anchor="mt")
             pad_x, pad_y = canvas.px(22), canvas.px(10)
             canvas.pill((probe[0] - pad_x, probe[1] - pad_y, probe[2] + pad_x * 2, probe[3] + pad_y * 2), theme.rgba("primary"))
-            canvas.draw_text(phase["label"], (point[0], label_y), role="subtitle", color=theme.rgb("onColor"), anchor="mt")
+            canvas.draw_text(phase["label"], (point[0], label_y), role="subtitle", color=canvas.text_on(theme.rgb("primary")), anchor="mt")
         else:
             canvas.draw_text(phase["label"], (point[0], label_y), role="label", color=theme.rgb("ink"), anchor="mt")
     body = _quad(p0, p1, p2, travel)

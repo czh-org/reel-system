@@ -46,7 +46,7 @@ def _bars(canvas: Canvas, theme: Theme, params: dict, progress: float, view: Vie
         x = view.x
         y = view.y
         canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
-        canvas.draw_text(text, (x + pill_w / 2, y + pill_h / 2), role="body", color=theme.rgb("onColor"), anchor="mm")
+        canvas.draw_text(text, (x + pill_w / 2, y + pill_h / 2), role="body", color=canvas.text_on(theme.rgb("ink")), anchor="mm")
 
 
 def _stacked(canvas: Canvas, theme: Theme, params: dict, progress: float, view: View) -> None:

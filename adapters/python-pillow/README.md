@@ -10,7 +10,13 @@
 python3 -m pip install -r adapters/python-pillow/requirements.txt
 ```
 
-还需要本机的 `ffmpeg`（含 libx264；透明叠加还需要 libvpx-vp9）。中文默认找 MiSans，拉丁字母和数字默认找 Geist。可以用环境变量 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向字体文件或家族名。找不到时回退到 Noto Sans CJK SC，再不行就用已安装的无衬线黑体；拉丁字母回退到 Inter，然后是 DejaVu Sans。
+还需要本机的 `ffmpeg`（含 libx264；透明叠加还需要 libvpx-vp9）。中文用 MiSans 的五档静态文件（Regular / Medium / Semibold / Bold / Heavy），英文和数字用 Geist 可变字体 `Geist-VariableFont_wght.ttf`，由 Pillow 的 `wght` 轴取 400 到 800。把这些文件放在一个目录里，再设置：
+
+```bash
+export REEL_FONT_DIR=/path/to/fonts
+```
+
+不设置时会查找 `/cursor/stores/bot/assets/fonts` 和 `~/.local/share/fonts/custom`。仍可用 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向单个文件或家族名。找不到时中文回退到 Noto Sans CJK SC，拉丁字母回退到 Inter，然后是 DejaVu Sans。字体二进制不要提交进公开仓库。
 
 ## 命令
 

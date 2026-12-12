@@ -270,7 +270,7 @@ def _pills(board, y, left, right, left_role, right_role) -> None:
     canvas, theme = board.canvas, board.theme
     for text, role, cx in ((left, left_role, 280), (right, right_role, 780)):
         canvas.pill((*_offset(board.xy(cx, y), -board.u(120), -board.u(32)), board.u(240), board.u(64)), theme.rgba(role))
-        canvas.draw_text(text, board.xy(cx, y), role="label", color=theme.rgb("onColor"), anchor="mm")
+        canvas.draw_text(text, board.xy(cx, y), role="label", color=canvas.text_on(theme.rgb(role)), anchor="mm")
 
 
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:

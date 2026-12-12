@@ -275,6 +275,17 @@ class Canvas:
         """胶囊。圆角等于高度的一半。"""
         self.round_rect(box, box[3] / 2, fill=fill, outline=outline, width=width)
 
+    def text_on(self, color: tuple[int, int, int]) -> tuple[int, int, int]:
+        """浅色底用深字，深色底用浅字，避免胶囊上的字糊掉。"""
+
+        def lum(sample: tuple[int, int, int]) -> float:
+            return 0.2126 * sample[0] + 0.7152 * sample[1] + 0.0722 * sample[2]
+
+        if lum(color) > 150:
+            bg, ink = self.theme.rgb("bg"), self.theme.rgb("ink")
+            return bg if lum(bg) < lum(ink) else ink
+        return self.theme.rgb("onColor")
+
     def glossy_dot(self, cx: float, cy: float, radius: float, color: tuple[int, int, int]) -> None:
         """带高光的圆点，用来表示被搬运的粒子。"""
         if radius <= 0:
