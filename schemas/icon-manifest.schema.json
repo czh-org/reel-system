@@ -5,10 +5,9 @@
   "description": "受控图标清单。线条规格写死，避免不同线宽的野图标混入。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "version", "spec", "icons"],
+  "required": ["$schema", "spec", "icons"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "spec": {
       "type": "object",
       "additionalProperties": false,

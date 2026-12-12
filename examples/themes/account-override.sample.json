@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/theme.schema.json",
   "id": "account-override",
-  "version": "0.1.0",
   "extends": "editorial-light",
   "name": {
     "zh": "账号覆盖示例",

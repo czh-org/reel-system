@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/scene.schema.json",
   "id": "sample-curve-broll",
-  "version": "0.1.0",
   "mode": "broll",
   "theme": "editorial-light",
   "aspect": "9:16",

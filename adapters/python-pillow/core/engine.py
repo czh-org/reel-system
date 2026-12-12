@@ -12,7 +12,7 @@ if str(_ADAPTER) not in sys.path:
 from core.canvas import Canvas, IconLibrary
 from core.compliance import Auditor, load_packs
 from core.errors import RenderError
-from core.io import dump_json, load_json, repo_root
+from core.io import dump_json, load_json, repo_root, repo_version
 from core.theme import Theme
 from core.validate import TIER_SECONDS, load_schema, validate_scene
 from core.video import VideoWriter
@@ -134,7 +134,7 @@ def render_scene(
             )
             writer.write(frame)
     guide = {
-        "version": "0.2.0",
+        "version": repo_version(root),
         "mode": scene["mode"],
         "aspect": scene["aspect"],
         "fps": fps,
@@ -158,7 +158,7 @@ def render_scene(
         dump_json(
             out_dir / "scene.resolved.json",
             {
-                "version": "0.2.0",
+                "version": repo_version(root),
                 "id": scene.get("id"),
                 "mode": scene["mode"],
                 "theme": theme.id,
@@ -191,7 +191,6 @@ def synthetic_scene(component: str, params: dict, theme_id: str, aspect: str, ti
     seconds = TIER_SECONDS[tier]
     return {
         "id": f"{component}-render",
-        "version": "0.2.0",
         "mode": "broll",
         "theme": theme_id,
         "aspect": aspect,

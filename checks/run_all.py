@@ -2,8 +2,8 @@
 """reel-system 统一校验入口。
 
 只依赖 Python 3 标准库。检查 JSON 语法与 JSON Schema（JSON 结构约束）的关键结构、
-主题继承、组件参数锁、受控图标、INDEX.md 链接，以及大文件 / Git LFS（Git 大文件存储）
-和疑似密钥。任一失败则退出码为 1。
+主题继承、组件参数锁、受控图标、INDEX.md 链接，以及大文件 / Git LFS（Git 大文件存储）、
+疑似密钥和本机环境路径。任一失败则退出码为 1。
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ SCHEMA_KEYS = {
     "examples",
 }
 TEXT_SUFFIXES = {".md", ".json", ".py", ".svg", ".yml", ".yaml", ".txt"}
-TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE"}
+TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE", "VERSION"}
 ALLOWED_BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 FORBIDDEN_SUFFIXES = {
     ".mp4",
@@ -320,6 +320,40 @@ def contains_emoji(text: str) -> bool:
         if code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0E, 0xFE0F, 0x200D):
             return True
     return False
+
+
+def path_leak_patterns() -> list[tuple[str, re.Pattern[str]]]:
+    """片段拼接。本函数整段不参与扫描，避免定义误伤自己。"""
+    folded = [
+        ("环境目录", "cur" + "sor"),  # path-leak-definition
+        ("用户目录", "Us" + "ers"),  # path-leak-definition
+        ("家目录", "ho" + "me"),  # path-leak-definition
+    ]
+    slash = "/"
+    compiled = []
+    for label, leaf in folded:
+        compiled.append((label, re.compile(re.escape(slash + leaf + slash))))
+    return compiled
+
+
+def lines_for_path_scan(path: Path, text: str) -> list[tuple[int, str]]:
+    """跟踪文本逐行扫描。checks/run_all.py 里的路径正则定义整段跳过。"""
+    raw = list(enumerate(text.splitlines(), 1))
+    if rel(path) != "checks/run_all.py":
+        return raw
+    skipping = False
+    kept = []
+    for lineno, line in raw:
+        if line.startswith("def path_leak_patterns("):
+            skipping = True
+            continue
+        if skipping:
+            if line.startswith("def "):
+                skipping = False
+            else:
+                continue
+        kept.append((lineno, line))
+    return kept
 
 
 def secret_patterns() -> list[tuple[str, re.Pattern[str]]]:
@@ -767,6 +801,35 @@ def note_font_weights(fonts, theme_id: str, notes: list[str]) -> None:
         notes.append(f"{theme_id} 的拉丁字体必须声明 Geist 可变字体")
 
 
+def repo_version() -> tuple[str, list[str]]:
+    """读取根目录 VERSION。不允许在校验脚本里写死版本号。"""
+    path = ROOT / "VERSION"
+    if not path.is_file():
+        return "", ["缺少 VERSION"]
+    try:
+        text = read_text(path)
+    except (UnicodeError, ValueError) as exc:
+        return "", [f"VERSION 无法读取：{exc}"]
+    notes: list[str] = []
+    if text.count("\n") != 1 or not text.endswith("\n") or text[:-1] != text[:-1].strip() or not text[:-1]:
+        notes.append("VERSION 必须是单行版本号，并以换行结束")
+    version = text.strip()
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
+        notes.append("VERSION 必须是主版本.次版本.补丁的 SemVer")
+    return version, notes
+
+
+def function_source(text: str, name: str) -> str:
+    marker = f"def {name}("
+    start = text.find(marker)
+    if start < 0:
+        return ""
+    nxt = text.find("\ndef ", start + len(marker))
+    if nxt < 0:
+        return text[start:]
+    return text[start:nxt]
+
+
 def section(title: str, notes: list[str], ok_detail: str) -> tuple[str, str, list[str]]:
     if notes:
         return ("FAIL", title, notes)
@@ -782,8 +845,11 @@ def main() -> int:
         "README.md",
         "README.en.md",
         "INDEX.md",
+        "VERSION",
         "CHANGELOG.md",
+        "ROADMAP.md",
         "CONTRIBUTING.md",
+        "specs/PRINCIPLES.md",
         "LICENSE",
         "SECURITY.md",
         "AGENTS.md",
@@ -867,9 +933,11 @@ def main() -> int:
     hygiene: list[str] = []
     try:
         universe = git_files(["-co", "--exclude-standard"])
-        tracked = {rel(path) for path in git_files([])}
+        tracked_files = git_files([])
+        tracked = {rel(path) for path in tracked_files}
     except (subprocess.CalledProcessError, FileNotFoundError) as exc:
         universe = []
+        tracked_files = []
         tracked = set()
         hygiene.append(f"无法读取 Git 文件列表：{exc}")
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8") if (ROOT / ".gitignore").is_file() else ""
@@ -930,6 +998,25 @@ def main() -> int:
             if module not in IMPORT_ALLOW:
                 hygiene.append(f"{rel(path)} 引入了标准库之外的模块 {module}")
     results.append(section("仓库卫生", hygiene, f"已检查 {len(universe)} 个文件，阈值 {SIZE_LIMIT // 1024} KiB"))
+
+    path_notes: list[str] = []
+    leak_patterns = path_leak_patterns()
+    scanned_text = 0
+    for path in tracked_files:
+        if not path.is_file() or path.is_symlink() or not is_text_file(path):
+            continue
+        try:
+            text = read_text(path)
+        except (UnicodeError, ValueError) as exc:
+            path_notes.append(f"{rel(path)} 文本读取失败：{exc}")
+            continue
+        scanned_text += 1
+        for lineno, line in lines_for_path_scan(path, text):
+            for label, pattern in leak_patterns:
+                if pattern.search(line):
+                    path_notes.append(f"{rel(path)}:{lineno} 含有禁止的本机路径（{label}）")
+                    break
+    results.append(section("环境路径", path_notes, f"已扫描 {scanned_text} 个已跟踪文本文件"))
 
     json_notes: list[str] = []
     documents: dict[str, object] = {}
@@ -1112,6 +1199,47 @@ def main() -> int:
     if themes.get("editorial-light", {}).get("extends") is not None:
         theme_notes.append("editorial-light 必须是完整根主题，extends 为 null")
     results.append(section("主题", theme_notes, f"{len(public_ids)} 个公开主题，{len(themes) - len(public_ids)} 个覆盖示例"))
+
+    isolation_notes: list[str] = []
+    example_dir = ROOT / "examples" / "themes"
+    example_paths = sorted(example_dir.glob("*.json")) if example_dir.is_dir() else []
+    if not example_paths:
+        isolation_notes.append("examples/themes 缺少教学主题，无法证明它与生产目录隔离")
+    example_ids: set[str] = set()
+    for path in example_paths:
+        path_rel = rel(path)
+        data = documents.get(path_rel)
+        if not isinstance(data, dict):
+            isolation_notes.append(f"{path_rel} 不是主题对象")
+            continue
+        example_id = data.get("id")
+        if not isinstance(example_id, str):
+            isolation_notes.append(f"{path_rel} 缺少 id")
+            continue
+        example_ids.add(example_id)
+        if (ROOT / "themes" / f"{example_id}.json").is_file():
+            isolation_notes.append(f"示例主题 {example_id} 泄漏到 themes/{example_id}.json")
+        if data.get("extends") not in public_ids:
+            isolation_notes.append(f"{path_rel} 必须继承 themes/ 里的生产主题")
+    for theme_id in sorted(example_ids & public_ids):
+        isolation_notes.append(f"示例主题 {theme_id} 与生产主题 id 重复")
+    for path in sorted((ROOT / "themes").glob("*.sample.json")):
+        isolation_notes.append(f"{rel(path)} 是示例文件，不能放进生产主题目录")
+    catalog_path = ROOT / "adapters" / "python-pillow" / "core" / "theme.py"
+    catalog_source = function_source(catalog_path.read_text(encoding="utf-8"), "load_catalog") if catalog_path.is_file() else ""
+    if not catalog_source:
+        isolation_notes.append("找不到 load_catalog，无法确认生产主题目录")
+    elif "examples" in catalog_source:
+        isolation_notes.append("load_catalog 仍引用 examples，示例主题会混入生产目录")
+    elif 'root / "themes"' not in catalog_source:
+        isolation_notes.append("load_catalog 必须读取 themes/ 生产目录")
+    results.append(
+        section(
+            "示例主题隔离",
+            isolation_notes,
+            f"{len(public_ids)} 个生产主题与 {len(example_ids)} 个示例主题没有混目录",
+        )
+    )
 
     component_notes: list[str] = []
     components: dict[str, dict] = {}
@@ -1357,8 +1485,10 @@ def main() -> int:
         "README.md",
         "INDEX.md",
         "CHANGELOG.md",
+        "ROADMAP.md",
         "CONTRIBUTING.md",
         "SECURITY.md",
+        "specs/PRINCIPLES.md",
         "AGENTS.md",
         "specs/DESIGN.md",
         "specs/AGENTS.md",
@@ -1380,8 +1510,11 @@ def main() -> int:
         doc_notes.append("README.md 顶部需要链到 README.en.md")
     if "README.md" not in "\n".join(english.splitlines()[:12]):
         doc_notes.append("README.en.md 顶部需要链回 README.md")
-    if "0.1.0" not in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"):
-        doc_notes.append("CHANGELOG.md 需要记录 0.1.0")
+    version, version_notes = repo_version()
+    doc_notes.extend(version_notes)
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").is_file() else ""
+    if version and f"## [{version}]" not in changelog:
+        doc_notes.append(f"CHANGELOG.md 缺少与 VERSION {version} 对应的条目")
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8") if (ROOT / "LICENSE").is_file() else ""
     if "MIT License" not in license_text or "Permission is hereby granted" not in license_text:
         doc_notes.append("LICENSE 不是可识别的 MIT 文本")

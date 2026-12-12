@@ -1,7 +1,6 @@
 {
   "$schema": "../schemas/compliance.schema.json",
   "id": "none",
-  "version": "0.1.0",
   "title": {
     "zh": "不启用规则",
     "en": "No rules"

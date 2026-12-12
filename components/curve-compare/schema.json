@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "curve-compare",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "双曲线对比", "en": "Curve compare" },
   "summary": {

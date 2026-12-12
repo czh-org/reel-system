@@ -1,6 +1,5 @@
 {
   "$schema": "../../schemas/icon-manifest.schema.json",
-  "version": "0.2.0",
   "spec": {
     "viewBox": "0 0 24 24",
     "strokeWidth": 2,

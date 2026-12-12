@@ -54,7 +54,8 @@ def main() -> int:
     icons = IconLibrary(root)
     light = Theme.load("editorial-light", root=root)
     dark = Theme.load("dark-tech", root=root)
-    override = Theme.load("account-override", root=root)
+    sample = root / "examples" / "themes" / "account-override.sample.json"
+    override = Theme.load(None, sample, root)
     check(easing("smooth", 0.3) == 0.3, "linear 缓动应保持原值")
     check(easing("eout", 0.25) > 0.25, "eout 应快于线性")
     check(easing("eback", 0.55) > 1.0, "eback 应有轻微过冲")
@@ -201,7 +202,6 @@ def main() -> int:
 
         scene = {
             "id": "smoke-broll",
-            "version": "0.2.0",
             "mode": "broll",
             "theme": "dark-tech",
             "aspect": "1:1",
@@ -234,7 +234,6 @@ def main() -> int:
 
         overlay_scene = {
             "id": "smoke-overlay",
-            "version": "0.2.0",
             "mode": "srt-package",
             "theme": "editorial-light",
             "aspect": "16:9",

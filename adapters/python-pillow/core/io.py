@@ -8,6 +8,22 @@ from pathlib import Path
 from .errors import RenderError
 
 
+def repo_version(root: Path | None = None) -> str:
+    """读取根目录 VERSION。仓库版本只放这一处。"""
+    root = root or repo_root()
+    path = root / "VERSION"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise RenderError(f"无法读取 VERSION：{exc}") from exc
+    if text.startswith("\ufeff"):
+        raise RenderError("VERSION 不允许 UTF-8 BOM")
+    version = text.strip()
+    if not version or any(char.isspace() for char in version):
+        raise RenderError("VERSION 必须是单行版本号")
+    return version
+
+
 def repo_root() -> Path:
     here = Path(__file__).resolve()
     for candidate in here.parents:

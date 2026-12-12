@@ -5,7 +5,7 @@
   "description": "渲染器无关的主题文件。extends 为空表示完整预设；为字符串时只覆盖写明的键。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "version", "extends", "name", "description"],
+  "required": ["$schema", "id", "extends", "name", "description"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
     "id": {
@@ -14,7 +14,6 @@
       "minLength": 2,
       "maxLength": 64
     },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "extends": {
       "type": ["string", "null"]
     },

@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "bar-compare",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "柱状对比", "en": "Bar compare" },
   "summary": {

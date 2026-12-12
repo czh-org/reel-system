@@ -16,7 +16,7 @@ python3 -m pip install -r adapters/python-pillow/requirements.txt
 export REEL_FONT_DIR=/path/to/fonts
 ```
 
-不设置时会查找 `/cursor/stores/bot/assets/fonts` 和 `~/.local/share/fonts/custom`。仍可用 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向单个文件或家族名。找不到时中文回退到 Noto Sans CJK SC，拉丁字母回退到 Inter，然后是 DejaVu Sans。字体二进制不要提交进公开仓库。
+不设置时依次查找仓库内 `fonts/`、`~/.local/share/fonts/custom` 和 `~/.local/share/fonts`。`still`、`render`、`render-scene` 也可以传 `--font-dir`，它优先于环境变量。仍可用 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向单个文件或家族名。找不到时中文回退到 Noto Sans CJK SC，拉丁字母回退到 Inter，然后是 DejaVu Sans。字体二进制不要提交进公开仓库。
 
 ## 命令
 
@@ -31,7 +31,7 @@ python3 adapters/python-pillow/cli.py render-scene --scene examples/scenes/stand
 
 `still` 出一张静帧。`render` 把一个组件收成独立 B-roll 目录：`video.mp4`、`guide.json`、`scene.resolved.json`、`compliance-report.json`。`render-scene` 按场景的 `mode` 选择：`broll` 出上面这套，`srt-package` 出带透明通道的 `overlay.webm`、`guide.json` 和合规报告。视频不入库。
 
-`--theme account-override` 会读 `examples/themes/account-override.sample.json`。`--override` 可以再叠一份本地 JSON。本地 `overrides/themes/` 与 `overrides/compliance/` 若存在，会盖过同名公开文件。
+教学主题在 `examples/themes/`，不进入生产目录。要试账号覆盖，请写 `--theme editorial-light --override examples/themes/account-override.sample.json`。`--override` 也可以再叠一份本地 JSON。本地 `overrides/themes/` 与 `overrides/compliance/` 若存在，会盖过同名公开文件。
 
 时长只有 `short` / `standard` / `long`（3 / 6 / 10 秒）。画幅是 `9:16`、`16:9`、`1:1`、`4:5`。画面按 2 倍超采样后缩回。缓动只用 `linear`（smooth）、`easeOutCubic`（eout）、`easeInOutCubic`（eio）、`easeOutBack`（eback）。
 

@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "checklist-cards",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "步骤清单", "en": "Checklist cards" },
   "summary": {

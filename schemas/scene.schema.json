@@ -5,7 +5,7 @@
   "description": "渲染器无关的分镜协议。mode=broll 是独立 B-roll；mode=srt-package 是按字幕时间轴包装的整片。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "version", "mode", "theme", "aspect", "fps", "duration", "compliance"],
+  "required": ["$schema", "id", "mode", "theme", "aspect", "fps", "duration", "compliance"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
     "id": {
@@ -14,7 +14,6 @@
       "minLength": 2,
       "maxLength": 64
     },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "mode": { "enum": ["broll", "srt-package"] },
     "theme": {
       "type": "string",
