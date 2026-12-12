@@ -31,5 +31,27 @@
     "tint": "#0E2438",
     "onColor": "#FFFFFF",
     "highlight": "#FEF3C7"
+  },
+  "typography": {
+    "minSizePx": 24,
+    "roles": {
+      "heroNum": { "weight": 800, "size": 104, "lineHeight": 1.05, "family": "latin" },
+      "title": { "weight": 700, "size": 64, "lineHeight": 1.15 },
+      "cardTitle": { "weight": 700, "size": 68, "lineHeight": 1.15 },
+      "subtitle": { "weight": 600, "size": 38, "lineHeight": 1.25 },
+      "label": { "weight": 600, "size": 34, "lineHeight": 1.25 },
+      "body": { "weight": 500, "size": 32, "lineHeight": 1.4 },
+      "caption": { "weight": 500, "size": 24, "lineHeight": 1.35 },
+      "numeral": { "weight": 800, "size": 96, "lineHeight": 1.05, "family": "latin" }
+    }
+  },
+  "spacing": {
+    "unit": 8,
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 32,
+    "xl": 48,
+    "2xl": 64
   }
 }

@@ -12,6 +12,7 @@
   "aspects": ["9:16", "16:9", "1:1", "4:5"],
   "durationTiers": ["short", "standard", "long"],
   "params": [
+    { "name": "title", "type": "string", "required": false, "maxLength": 16, "description": { "zh": "画面标题，可省略", "en": "Optional on-screen title" } },
     { "name": "topLabel", "type": "string", "required": true, "maxLength": 8, "description": { "zh": "上层文案", "en": "Upper lane label" } },
     { "name": "bottomLabel", "type": "string", "required": true, "maxLength": 8, "description": { "zh": "下层文案", "en": "Lower lane label" } },
     { "name": "streamCount", "type": "integer", "required": true, "minimum": 1, "maximum": 6 },

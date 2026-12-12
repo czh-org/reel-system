@@ -15,12 +15,34 @@
     "cjk": {
       "family": "MiSans",
       "fallback": ["Noto Sans CJK SC", "Source Han Sans SC", "sans-serif"],
-      "weights": [400, 500, 600, 700, 800]
+      "weights": [400, 500, 600, 700, 800],
+      "weightNames": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold",
+        "800": "Heavy"
+      },
+      "files": {
+        "400": "MiSans-Regular.ttf",
+        "500": "MiSans-Medium.ttf",
+        "600": "MiSans-Semibold.ttf",
+        "700": "MiSans-Bold.ttf",
+        "800": "MiSans-Heavy.ttf"
+      }
     },
     "latin": {
       "family": "Geist",
-      "fallback": ["Inter", "sans-serif"],
-      "weights": [400, 500, 600, 700, 800]
+      "fallback": ["Inter", "DejaVu Sans", "sans-serif"],
+      "weights": [400, 500, 600, 700, 800],
+      "weightNames": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold",
+        "800": "Heavy"
+      },
+      "variable": "Geist-VariableFont_wght.ttf"
     }
   },
   "colors": {
@@ -45,14 +67,26 @@
     "highlight": "#FEF0C7"
   },
   "typography": {
+    "minSizePx": 24,
     "roles": {
-      "title": { "weight": 600, "size": 56, "lineHeight": 1.2 },
-      "subtitle": { "weight": 500, "size": 32, "lineHeight": 1.3 },
-      "label": { "weight": 500, "size": 24, "lineHeight": 1.3 },
-      "body": { "weight": 400, "size": 20, "lineHeight": 1.45 },
-      "caption": { "weight": 400, "size": 16, "lineHeight": 1.4 },
-      "numeral": { "weight": 700, "size": 40, "lineHeight": 1.1, "family": "latin" }
+      "heroNum": { "weight": 800, "size": 104, "lineHeight": 1.05, "family": "latin" },
+      "title": { "weight": 700, "size": 64, "lineHeight": 1.15 },
+      "cardTitle": { "weight": 700, "size": 68, "lineHeight": 1.15 },
+      "subtitle": { "weight": 600, "size": 38, "lineHeight": 1.25 },
+      "label": { "weight": 600, "size": 34, "lineHeight": 1.25 },
+      "body": { "weight": 500, "size": 32, "lineHeight": 1.4 },
+      "caption": { "weight": 500, "size": 24, "lineHeight": 1.35 },
+      "numeral": { "weight": 800, "size": 96, "lineHeight": 1.05, "family": "latin" }
     }
+  },
+  "spacing": {
+    "unit": 8,
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 32,
+    "xl": 48,
+    "2xl": 64
   },
   "space": {
     "unit": 8,

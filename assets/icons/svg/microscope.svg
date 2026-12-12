@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>microscope</title>
+  <path d="M8 20.5h9"/>
+  <path d="M9.2 20.5c.2-1.5 1.1-2.3 2.3-2.3h1.2"/>
+  <path d="M12.2 18.2V9.6"/>
+  <path d="M12.2 9.6h4.2l1.5 3"/>
+  <circle cx="17.4" cy="7.6" r="2.1"/>
+  <path d="M12.2 7.8V5.8"/>
+  <path d="M10.6 5.8h3.2"/>
+  <path d="M8.2 13h4.6"/>
+</svg>

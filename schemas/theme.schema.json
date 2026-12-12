@@ -23,6 +23,7 @@
     "fonts": { "$ref": "#/$defs/fonts" },
     "colors": { "$ref": "#/$defs/colors" },
     "typography": { "$ref": "#/$defs/typography" },
+    "spacing": { "$ref": "#/$defs/spacing" },
     "space": { "$ref": "#/$defs/space" },
     "stroke": { "$ref": "#/$defs/stroke" },
     "motion": { "$ref": "#/$defs/motion" },
@@ -35,7 +36,7 @@
         "required": ["extends"]
       },
       "then": {
-        "required": ["fonts", "colors", "typography", "space", "stroke", "motion", "aspects"]
+        "required": ["fonts", "colors", "typography", "spacing", "space", "stroke", "motion", "aspects"]
       }
     },
     {
@@ -63,7 +64,7 @@
     "fontFamily": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["family", "fallback", "weights"],
+      "required": ["family", "fallback", "weights", "weightNames"],
       "properties": {
         "family": { "type": "string", "minLength": 1, "maxLength": 80 },
         "fallback": {
@@ -77,7 +78,34 @@
           "minItems": 1,
           "maxItems": 5,
           "items": { "enum": [400, 500, 600, 700, 800] }
-        }
+        },
+        "weightNames": { "$ref": "#/$defs/weightNames" },
+        "files": { "$ref": "#/$defs/weightFiles" },
+        "variable": { "type": "string", "minLength": 5, "maxLength": 80 }
+      }
+    },
+    "weightNames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["400", "500", "600", "700", "800"],
+      "properties": {
+        "400": { "const": "Regular" },
+        "500": { "const": "Medium" },
+        "600": { "const": "Semibold" },
+        "700": { "const": "Bold" },
+        "800": { "const": "Heavy" }
+      }
+    },
+    "weightFiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["400", "500", "600", "700", "800"],
+      "properties": {
+        "400": { "type": "string", "minLength": 5, "maxLength": 80 },
+        "500": { "type": "string", "minLength": 5, "maxLength": 80 },
+        "600": { "type": "string", "minLength": 5, "maxLength": 80 },
+        "700": { "type": "string", "minLength": 5, "maxLength": 80 },
+        "800": { "type": "string", "minLength": 5, "maxLength": 80 }
       }
     },
     "fonts": {
@@ -121,7 +149,7 @@
       "required": ["weight", "size", "lineHeight"],
       "properties": {
         "weight": { "enum": [400, 500, 600, 700, 800] },
-        "size": { "type": "integer", "minimum": 12, "maximum": 96 },
+        "size": { "type": "integer", "minimum": 24, "maximum": 128 },
         "lineHeight": { "type": "number", "minimum": 1, "maximum": 2 },
         "family": { "enum": ["cjk", "latin"] }
       }
@@ -129,14 +157,17 @@
     "typography": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["roles"],
+      "required": ["minSizePx", "roles"],
       "properties": {
+        "minSizePx": { "type": "integer", "minimum": 24, "maximum": 48 },
         "roles": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["title", "subtitle", "label", "body", "caption", "numeral"],
+          "required": ["heroNum", "title", "cardTitle", "subtitle", "label", "body", "caption", "numeral"],
           "properties": {
+            "heroNum": { "$ref": "#/$defs/typeRole" },
             "title": { "$ref": "#/$defs/typeRole" },
+            "cardTitle": { "$ref": "#/$defs/typeRole" },
             "subtitle": { "$ref": "#/$defs/typeRole" },
             "label": { "$ref": "#/$defs/typeRole" },
             "body": { "$ref": "#/$defs/typeRole" },
@@ -144,6 +175,21 @@
             "numeral": { "$ref": "#/$defs/typeRole" }
           }
         }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "xs", "sm", "md", "lg", "xl", "2xl"],
+      "description": "8px 基准栅格。padding、gap 和位移只能取这些阶梯。",
+      "properties": {
+        "unit": { "const": 8 },
+        "xs": { "const": 8 },
+        "sm": { "const": 16 },
+        "md": { "const": 24 },
+        "lg": { "const": 32 },
+        "xl": { "const": 48 },
+        "2xl": { "const": 64 }
       }
     },
     "space": {

@@ -3,6 +3,7 @@
     {
       "id": "default",
       "params": {
+        "title": "通道排队",
         "topLabel": "畅通",
         "bottomLabel": "排队",
         "streamCount": 3,

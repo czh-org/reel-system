@@ -2,7 +2,7 @@
 
 [返回总索引](../INDEX.md)
 
-Adapter（适配器）把设计系统交到某个渲染引擎手上。v0.1 不绑定 Python、网页或 React，也不附带渲染依赖。契约写在 [interface.md](interface.md)。
+Adapter（适配器）把设计系统交到某个渲染引擎手上。契约写在 [interface.md](interface.md)，不绑定某一种引擎。v0.2 附带一个可运行的参考实现：[python-pillow](python-pillow/README.md)。它只是多种落点中的一种。
 
 输入永远是三份已通过校验的数据，外加零个或多个合规包：
 
@@ -15,7 +15,7 @@ Adapter（适配器）把设计系统交到某个渲染引擎手上。v0.1 不�
 - 独立 B-roll 视频包
 - 透明通道叠加层，外加一份剪辑对照表
 
-视频文件留在渲染目录，不提交进本仓库。GitHub 上的免费工作流只跑 `python3 checks/run_all.py`。成片和抽帧由外部机器人或本地按需执行。
+视频文件留在渲染目录，不提交进本仓库。GitHub 上的免费工作流跑 `python3 checks/run_all.py`，并跑参考适配器的短冒烟。完整成片和抽帧仍由外部机器人或本地按需执行。标准拼版在 [golden/](../golden/README.md)。
 
 ## 接入任何一个引擎
 
@@ -25,7 +25,7 @@ Adapter（适配器）把设计系统交到某个渲染引擎手上。v0.1 不�
 
 ## 三种常见落点
 
-**Python。** 实现一个函数：读入主题、场景、图标目录，逐帧绘制，再调用本机的编码工具。字体从环境变量 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 找，找不到再用主题里的回退家族。不要把编码参数写进场景 Schema。
+**Python。** 参考实现见 [python-pillow](python-pillow/README.md)：读入主题、场景、图标目录，逐帧绘制，再调用本机的编码工具。字体从环境变量 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 找，找不到再用主题里的回退家族。不要把编码参数写进场景 Schema。
 
 **HTML / Web，例如 HyperFrames。** 把主题角色变成样式变量，把场景镜头变成时间轴上的节点。页面只引用清单里的 SVG。导出透明叠加时保留透明通道。
 
