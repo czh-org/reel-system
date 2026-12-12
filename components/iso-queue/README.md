@@ -12,7 +12,7 @@
 
 ## 参数
 
-上层和下层文案各不超过 8 字。排队人数 3 到 12。个体颜色用 `agentColor` 角色名。详见 [schema.json](schema.json)。
+可以写一条不超过 16 字的 `title`。上层和下层文案各不超过 8 字。排队人数 3 到 12。个体颜色用 `agentColor` 角色名。详见 [schema.json](schema.json)。
 
 ## 画幅与时长
 

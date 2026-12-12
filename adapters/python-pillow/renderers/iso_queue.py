@@ -22,7 +22,7 @@ def _slab(canvas, theme, origin, scale, y, z, length, depth, fill):
 
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:
     del duration
-    view = content_view(canvas, theme, None, card=True)
+    view = content_view(canvas, theme, params.get("title") or "通道排队", card=True)
     length, depth = 8.4, 1.7
     back = (0.2, 2.35)
     front = (2.45, 0.0)

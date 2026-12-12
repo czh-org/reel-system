@@ -110,10 +110,8 @@ def _shell(canvas, theme, params, progress, view: View) -> None:
 def _barrier(canvas, theme, params, progress, view: View) -> None:
     gap = canvas.px(16)
     top, bottom = view.split(2, "y", gap)
-    canvas.card(top, theme)
-    canvas.card(bottom, theme)
-    _bounce(canvas, theme, params, progress, top.inset(canvas.px(8)))
-    _pass(canvas, theme, params, progress, bottom.inset(canvas.px(8)))
+    _bounce(canvas, theme, params, progress, canvas.card(top, theme).inset(canvas.px(18)))
+    _pass(canvas, theme, params, progress, canvas.card(bottom, theme).inset(canvas.px(18)))
 
 
 def _bounce(canvas, theme, params, progress, view: View) -> None:
@@ -147,7 +145,7 @@ def _pass(canvas, theme, params, progress, view: View) -> None:
     board = Board(canvas, view, 520)
     color = theme.rgb("primary")
     opened = span(progress, 0.15, 0.7, "eio")
-    cx, cy, radius = 540, 180, 120
+    cx, cy, radius = 540, 168, 86
     gap = radius * math.sin(opened * 1.4)
     pts = []
     for step in range(56):
@@ -158,14 +156,14 @@ def _pass(canvas, theme, params, progress, view: View) -> None:
         canvas.polyline(pts, color, board.u(10))
     for index, (ox, oy) in enumerate(((-40, -30), (42, -28), (0, 8), (-48, 36), (46, 40))):
         release = span(progress, 0.35 + index * 0.08, 0.85, "eio")
-        x = lerp(cx + ox, 160 + index * 150, release)
-        y = lerp(cy + oy, 360, release)
+        x = lerp(cx + ox, 180 + index * 140, release)
+        y = lerp(cy + oy, 300, release)
         if gap and release < 0.15:
             y = min(y, cy + radius - 8)
         canvas.glossy_dot(*board.xy(x, y), board.u(16), theme.rgb("accent"))
     if progress > 0.4:
         _badge(canvas, board, 900, 120, theme.rgb("positive"), "check")
-    canvas.draw_text(params["passedLabel"], board.xy(180, 470), role="label", color=theme.rgb("positive"), anchor="lm")
+    canvas.draw_text(params["passedLabel"], board.xy(160, 400), role="label", color=theme.rgb("positive"), anchor="lm")
 
 
 def _structure(canvas, theme, params, progress, view: View) -> None:
@@ -216,10 +214,21 @@ def _micro(canvas, theme, params, progress, view: View) -> None:
     board = Board(canvas, view, 1280)
     cx, cy, radius = 540, 600, 420
     center = board.xy(cx, cy)
-    ink = theme.rgb("ink")
-    canvas.circle(*center, board.u(radius + 28), outline=theme.rgb("sub"), width=board.u(12))
+    bg = theme.rgb("bg")
+    dark = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2] < 90
+    if dark:
+        field = lerp_rgb(bg, theme.rgb("primary"), 0.14)
+        tick = lerp_rgb(theme.rgb("primarySoft"), theme.rgb("ink"), 0.35)
+        blob_fill = lerp_rgb(bg, theme.rgb("primarySoft"), 0.42)
+        blob_line = theme.rgb("primary")
+    else:
+        field = lerp_rgb(theme.rgb("ink"), bg, 0.18)
+        tick = theme.rgb("sub")
+        blob_fill = lerp_rgb(theme.rgb("ink"), theme.rgb("neutral"), 0.45)
+        blob_line = theme.rgb("grid")
+    canvas.circle(*center, board.u(radius + 28), outline=tick, width=board.u(10))
     canvas.circle(*center, board.u(radius + 8), outline=theme.rgb("primary"), width=board.u(5))
-    canvas.circle(*center, board.u(radius), (*lerp_rgb(ink, theme.rgb("bg"), 0.25), 255))
+    canvas.circle(*center, board.u(radius), (*field, 255))
     for index in range(48):
         ang = math.tau * index / 48
         inner = radius + 46
@@ -227,7 +236,7 @@ def _micro(canvas, theme, params, progress, view: View) -> None:
         canvas.line(
             board.xy(cx + inner * math.cos(ang), cy + inner * math.sin(ang)),
             board.xy(cx + outer * math.cos(ang), cy + outer * math.sin(ang)),
-            theme.rgb("sub"),
+            tick,
             board.u(4 if index % 6 == 0 else 2),
         )
     count = int(params["markerCount"])
@@ -237,11 +246,11 @@ def _micro(canvas, theme, params, progress, view: View) -> None:
         if shown <= 0:
             break
         x, y = cx + ox, cy + oy
-        blob = 62
-        canvas.circle(*board.xy(x, y), board.u(blob), (*lerp_rgb(ink, theme.rgb("neutral"), 0.55), 255), outline=theme.rgb("grid"), width=board.u(6))
-        canvas.circle(*board.xy(x, y), board.u(blob - 16), outline=theme.rgba("ink", 0.65), width=board.u(3))
+        mark = 62
+        canvas.circle(*board.xy(x, y), board.u(mark), (*blob_fill, 255), outline=blob_line, width=board.u(4))
+        canvas.circle(*board.xy(x, y), board.u(mark - 16), outline=(*lerp_rgb(blob_fill, theme.rgb("highlight"), 0.35), 255), width=board.u(2))
         if index < 2 and progress > 0.4:
-            canvas.circle(*board.xy(x, y), board.u(blob + 22), outline=theme.rgb("primary"), width=board.u(5))
+            canvas.circle(*board.xy(x, y), board.u(mark + 22), outline=theme.rgb("primary"), width=board.u(5))
     canvas.pill(
         (*_offset(board.xy(cx, 1120), -board.u(150), -board.u(28)), board.u(300), board.u(64)),
         theme.rgba("primary"),

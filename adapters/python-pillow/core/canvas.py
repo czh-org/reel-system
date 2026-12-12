@@ -445,6 +445,53 @@ class Canvas:
             cursor += width
         return (x, y, total_w, total_h)
 
+    def draw_glyph_center(self, text: str, cx: float, cy: float, diameter: float, color: tuple[int, int, int], weight: int = 700) -> None:
+        """按字形边界框把文字缩进圆内，并让边界框的中心对准圆心。"""
+        if not text:
+            return
+        if contains_emoji(text):
+            raise RenderError(f"镜头 {self.shot_id} 的文字含有表情符号，不能画到画面上")
+        if self.auditor is not None:
+            self.auditor.observe(self.shot_id, text, role="label")
+        limit = max(4.0, diameter * 0.58) * self.ss
+        size = max(4.0, diameter * 0.62)
+        runs = split_runs(text)
+        fonts = [self._font(script, weight, size) for _, script in runs]
+        for _ in range(8):
+            extent = self._ink_extent(runs, fonts)
+            if extent[0] <= limit and extent[1] <= limit:
+                break
+            size *= 0.88
+            fonts = [self._font(script, weight, size) for _, script in runs]
+        pieces = []
+        cursor = 0.0
+        top = 1e9
+        bottom = -1e9
+        right = 0.0
+        for (run, _), font in zip(runs, fonts):
+            box = font.getbbox(run, anchor="ls")
+            pieces.append((run, font, cursor, box))
+            top = min(top, box[1])
+            bottom = max(bottom, box[3])
+            right = max(right, cursor + box[2])
+            cursor += box[2] - box[0]
+        shift_x = cx * self.ss - right / 2
+        shift_y = cy * self.ss - (top + bottom) / 2
+        fill = (*color, 255)
+        for run, font, offset, _box in pieces:
+            self.draw.text((shift_x + offset, shift_y), run, font=font, fill=fill, anchor="ls")
+
+    def _ink_extent(self, runs, fonts) -> tuple[float, float]:
+        width = 0.0
+        top = 1e9
+        bottom = -1e9
+        for (run, _), font in zip(runs, fonts):
+            box = font.getbbox(run, anchor="ls")
+            width += box[2] - box[0]
+            top = min(top, box[1])
+            bottom = max(bottom, box[3])
+        return width, bottom - top
+
     def export(self) -> Image.Image:
         out = self.image
         if self.ss != 1:
