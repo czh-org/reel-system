@@ -801,6 +801,25 @@ def _expr_has_number(node: ast.AST) -> bool:
     return any(_expr_has_number(child) for child in ast.iter_child_nodes(node))
 
 
+def registry_component_ids(source: str) -> list[str] | None:
+    """读出 renderers/__init__.py 里 REGISTRY 的组件 id。解析失败时返回 None。"""
+    tree = ast.parse(source)
+    for node in tree.body:
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        value = node.value if isinstance(node, ast.Assign) else None
+        if not any(isinstance(target, ast.Name) and target.id == "REGISTRY" for target in targets):
+            continue
+        if not isinstance(value, ast.Dict):
+            return None
+        keys: list[str] = []
+        for key in value.keys:
+            if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
+                return None
+            keys.append(key.value)
+        return keys
+    return None
+
+
 def px_numeric_literals(source: str) -> list[tuple[int, str]]:
     """找出 px(<数字字面量>)。名字、spacing 阶梯和其他调用不算。"""
     tree = ast.parse(source)
@@ -1408,6 +1427,41 @@ def main() -> int:
     if components.get("circadian-arc", {}).get("kind") != "motif":
         component_notes.append("circadian-arc 必须是母题")
     results.append(section("组件与母题", component_notes, f"{len(components)} 个组件定义通过参数锁"))
+
+    registry_notes: list[str] = []
+    registry_path = ROOT / "adapters" / "python-pillow" / "renderers" / "__init__.py"
+    component_dirs = {path.parent.name for path in (ROOT / "components").rglob("schema.json")}
+    schema_ids = set(components)
+    registered: list[str] | None = None
+    if not registry_path.is_file():
+        registry_notes.append("缺少 renderers/__init__.py，无法核对 REGISTRY")
+    else:
+        try:
+            registered = registry_component_ids(read_text(registry_path))
+        except (SyntaxError, UnicodeError, ValueError) as exc:
+            registry_notes.append(f"{rel(registry_path)} 无法解析：{exc}")
+        if registered is None:
+            registry_notes.append(f"{rel(registry_path)} 的 REGISTRY 必须是字符串键的字典")
+        else:
+            if len(registered) != len(set(registered)):
+                registry_notes.append("REGISTRY 有重复的组件 id")
+            registered_ids = set(registered)
+            missing = sorted(component_dirs - registered_ids)
+            extra = sorted(registered_ids - component_dirs)
+            if missing:
+                registry_notes.append("REGISTRY 缺少组件目录：" + ", ".join(missing))
+            if extra:
+                registry_notes.append("REGISTRY 多出未建目录的组件：" + ", ".join(extra))
+            schema_gap = sorted(schema_ids.symmetric_difference(registered_ids))
+            if schema_gap:
+                registry_notes.append("REGISTRY 与组件 Schema 的 id 不一致：" + ", ".join(schema_gap))
+    results.append(
+        section(
+            "组件登记",
+            registry_notes,
+            f"REGISTRY 与 {len(component_dirs)} 个组件目录、Schema 一一对应",
+        )
+    )
 
     compliance_notes: list[str] = []
     packs: dict[str, dict] = {}

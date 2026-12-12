@@ -26,6 +26,7 @@ python3 checks/run_all.py
 | 主题 | 结构、继承、合并后的色彩角色和时长档 |
 | 示例主题隔离 | `examples/themes` 不得与 `themes/` 重名或同 id；生产目录的加载函数不得再扫描示例目录 |
 | 组件与母题 | 参数锁，以及 `example.json` 覆盖每个变体 |
+| 组件登记 | `REGISTRY` 与 `components/` 目录、组件 Schema 的 id 一一对应 |
 | 合规规则 | 规则包结构；示例文案不得命中严重级别为错误的禁用词 |
 | 场景示例 | 独立 B-roll 与字幕包装都能对上组件参数 |
 | 索引链接 | 全部 Markdown 的内部链接和标题锚点，包括 `INDEX.md` |

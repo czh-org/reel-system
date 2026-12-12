@@ -34,6 +34,11 @@ class PxLiteralTest(unittest.TestCase):
         hits = self.checks.px_numeric_literals(source)
         self.assertEqual(len(hits), 1)
 
+    def test_registry_keys(self) -> None:
+        source = 'REGISTRY = {\n    "curve-compare": render_curve,\n    "bar-compare": render_bar,\n}\n'
+        self.assertEqual(self.checks.registry_component_ids(source), ["curve-compare", "bar-compare"])
+        self.assertIsNone(self.checks.registry_component_ids("REGISTRY = [1]\n"))
+
     def test_named_token_passes(self) -> None:
         source = "def paint(canvas):\n    canvas.px(STROKE)\n    canvas.px(ICON if on else ICON_OFF)\n"
         self.assertEqual(self.checks.px_numeric_literals(source), [])
