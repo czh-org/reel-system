@@ -54,5 +54,5 @@
 画面底线见 [Never-list](specs/DESIGN.md#never-list绝不做的事)。另外：
 
 - 不要提交 `overrides/`、`.env`、密钥、字体二进制或 `.mp4` / `.mov` / `.webm`。
-- 不要引入需要额外安装的 Python 依赖来跑校验。
-- 不要在 GitHub 工作流里渲染视频。公开库的工作流只跑标准库校验，使用官方免费的 `ubuntu-latest`。
+- 不要引入需要额外安装的 Python 依赖来跑 `checks/run_all.py`。参考适配器自己的依赖写在 `adapters/python-pillow/requirements.txt`，不进校验脚本。
+- 不要把完整成片渲染放进 GitHub 工作流。公开库在免费的 `ubuntu-latest` 上跑标准库校验，并跑参考适配器的短冒烟。

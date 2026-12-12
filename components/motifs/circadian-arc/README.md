@@ -19,4 +19,4 @@
 - 轨道和文字颜色走主题角色，不在这里写色值。
 - 缓动走白名单，弧线进度用 `linear` 或 `easeInOutCubic`。
 
-参数上限见 [schema.json](schema.json)，示例见 [example.json](example.json)。新的场景母题请照这个目录的三件套来加，不要另存装饰 SVG。
+参数上限见 [schema.json](schema.json)，示例见 [example.json](example.json)。v0.2 的参考适配器会按这些参数画出弧线、沿轨道移动的太阳或月亮，以及当前时段的胶囊。新的场景母题请照这个目录的三件套来加，不要另存装饰 SVG。

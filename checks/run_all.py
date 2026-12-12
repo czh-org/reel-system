@@ -741,6 +741,25 @@ def main() -> int:
         "checks/README.md",
         "checks/run_all.py",
         "examples/README.md",
+        "golden/README.md",
+        "golden/editorial-light-contact-sheet.webp",
+        "golden/dark-tech-contact-sheet.webp",
+        "adapters/python-pillow/README.md",
+        "adapters/python-pillow/requirements.txt",
+        "adapters/python-pillow/cli.py",
+        "adapters/python-pillow/smoke_test.py",
+        "adapters/python-pillow/generate_golden.py",
+        "adapters/python-pillow/core/theme.py",
+        "adapters/python-pillow/core/canvas.py",
+        "adapters/python-pillow/core/compliance.py",
+        "adapters/python-pillow/core/video.py",
+        "adapters/python-pillow/renderers/curve_compare.py",
+        "adapters/python-pillow/renderers/bar_compare.py",
+        "adapters/python-pillow/renderers/particle_ratio.py",
+        "adapters/python-pillow/renderers/iso_queue.py",
+        "adapters/python-pillow/renderers/checklist_cards.py",
+        "adapters/python-pillow/renderers/mechanisms.py",
+        "adapters/python-pillow/renderers/circadian_arc.py",
         ".github/PULL_REQUEST_TEMPLATE.md",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/new-theme.md",
@@ -813,8 +832,9 @@ def main() -> int:
         if path_rel.startswith(".env") and path.name != ".env.example":
             hygiene.append(f"{path_rel} 是环境文件，不能入库")
         size = path.stat().st_size
+        small_golden = path_rel.startswith("golden/") and suffix in {".webp", ".png", ".jpg", ".jpeg"} and size <= SIZE_LIMIT
         lfs_match = matches_lfs(path_rel, globs)
-        if lfs_match:
+        if lfs_match and not small_golden:
             if path_rel not in tracked or not index_is_lfs_pointer(path_rel):
                 hygiene.append(f"{path_rel} 匹配 Git LFS 规则，但索引中不是 LFS 指针")
         elif size > SIZE_LIMIT:
@@ -899,6 +919,8 @@ def main() -> int:
             else:
                 check_svg(svg_path, icon_notes)
         icon_ids = {icon_id for icon_id in seen if isinstance(icon_id, str)}
+        if len(icon_ids) < 24:
+            icon_notes.append(f"图标少于 24 个，当前 {len(icon_ids)}")
         on_disk = {path.name for path in (ROOT / "assets" / "icons" / "svg").glob("*.svg")} if (ROOT / "assets/icons/svg").is_dir() else set()
         listed = {f"{icon_id}.svg" for icon_id in icon_ids}
         for name in sorted(on_disk - listed):
@@ -906,6 +928,50 @@ def main() -> int:
         for name in sorted(listed - on_disk):
             icon_notes.append(f"manifest.json 登记了不存在的 {name}")
     results.append(section("受控图标", icon_notes, f"{len(icon_ids)} 个图标通过线条与安全检查"))
+
+    golden_notes: list[str] = []
+    for name in (
+        "golden/README.md",
+        "golden/editorial-light-contact-sheet.webp",
+        "golden/dark-tech-contact-sheet.webp",
+    ):
+        file = ROOT / name
+        if not file.is_file():
+            golden_notes.append(f"缺少 {name}")
+            continue
+        if name.endswith(".webp"):
+            blob = file.read_bytes()[:16]
+            if not (len(blob) >= 12 and blob[:4] == b"RIFF" and blob[8:12] == b"WEBP"):
+                golden_notes.append(f"{name} 不是 WebP 图像")
+            if blob.startswith(b"version https://git-lfs"):
+                golden_notes.append(f"{name} 不能是 Git LFS 指针")
+            if file.stat().st_size > SIZE_LIMIT:
+                golden_notes.append(f"{name} 超过 {SIZE_LIMIT // 1024} KiB")
+    results.append(section("标准样片", golden_notes, "两张双主题拼版均小于 256 KiB"))
+
+    adapter_notes: list[str] = []
+    adapter_root = ROOT / "adapters" / "python-pillow"
+    if not adapter_root.is_dir():
+        adapter_notes.append("缺少 adapters/python-pillow")
+    else:
+        for name in ("cli.py", "smoke_test.py", "generate_golden.py", "requirements.txt", "README.md"):
+            if not (adapter_root / name).is_file():
+                adapter_notes.append(f"缺少 adapters/python-pillow/{name}")
+        for name in ("theme.py", "canvas.py", "compliance.py", "video.py"):
+            if not (adapter_root / "core" / name).is_file():
+                adapter_notes.append(f"缺少 adapters/python-pillow/core/{name}")
+        for name in (
+            "curve_compare.py",
+            "bar_compare.py",
+            "particle_ratio.py",
+            "iso_queue.py",
+            "checklist_cards.py",
+            "mechanisms.py",
+            "circadian_arc.py",
+        ):
+            if not (adapter_root / "renderers" / name).is_file():
+                adapter_notes.append(f"缺少渲染器 {name}")
+    results.append(section("参考适配器", adapter_notes, "python-pillow 的核心路径齐全"))
 
     theme_notes: list[str] = []
     themes: dict[str, dict] = {}
@@ -1218,6 +1284,8 @@ def main() -> int:
         "specs/AGENTS.md",
         "specs/REVIEW_CHECKLIST.md",
         "checks/README.md",
+        "golden/README.md",
+        "adapters/python-pillow/README.md",
     ]
     for path_rel in chinese_docs:
         file = ROOT / path_rel

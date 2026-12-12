@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/icon-manifest.schema.json",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "spec": {
     "viewBox": "0 0 24 24",
     "strokeWidth": 2,
@@ -32,11 +32,95 @@
       "tags": ["time", "duration"]
     },
     {
+      "id": "calendar",
+      "file": "svg/calendar.svg",
+      "category": "time",
+      "labels": { "zh": ["日历", "日期"], "en": ["calendar", "date"] },
+      "tags": ["time", "date"]
+    },
+    {
+      "id": "check",
+      "file": "svg/check.svg",
+      "category": "status",
+      "labels": { "zh": ["完成", "通过"], "en": ["check", "done"] },
+      "tags": ["status", "done"]
+    },
+    {
+      "id": "x-mark",
+      "file": "svg/x-mark.svg",
+      "category": "status",
+      "labels": { "zh": ["关闭", "未通过"], "en": ["close", "dismiss"] },
+      "tags": ["status", "dismiss"]
+    },
+    {
+      "id": "alert",
+      "file": "svg/alert.svg",
+      "category": "status",
+      "labels": { "zh": ["提醒", "注意"], "en": ["alert", "caution"] },
+      "tags": ["status", "caution"]
+    },
+    {
+      "id": "info",
+      "file": "svg/info.svg",
+      "category": "status",
+      "labels": { "zh": ["说明", "信息"], "en": ["info", "note"] },
+      "tags": ["status", "note"]
+    },
+    {
       "id": "shield",
       "file": "svg/shield.svg",
       "category": "object",
       "labels": { "zh": ["防护", "屏障"], "en": ["shield", "barrier"] },
       "tags": ["object", "safety"]
+    },
+    {
+      "id": "lock",
+      "file": "svg/lock.svg",
+      "category": "object",
+      "labels": { "zh": ["锁", "限制"], "en": ["lock", "restricted"] },
+      "tags": ["object", "safety"]
+    },
+    {
+      "id": "battery",
+      "file": "svg/battery.svg",
+      "category": "object",
+      "labels": { "zh": ["电量", "储备"], "en": ["battery", "reserve"] },
+      "tags": ["object", "energy"]
+    },
+    {
+      "id": "flame",
+      "file": "svg/flame.svg",
+      "category": "object",
+      "labels": { "zh": ["火焰", "热度"], "en": ["flame", "heat"] },
+      "tags": ["object", "energy"]
+    },
+    {
+      "id": "droplet",
+      "file": "svg/droplet.svg",
+      "category": "object",
+      "labels": { "zh": ["水滴", "湿度"], "en": ["droplet", "moisture"] },
+      "tags": ["object", "nature"]
+    },
+    {
+      "id": "leaf",
+      "file": "svg/leaf.svg",
+      "category": "object",
+      "labels": { "zh": ["叶片", "生长"], "en": ["leaf", "growth"] },
+      "tags": ["object", "nature"]
+    },
+    {
+      "id": "flask",
+      "file": "svg/flask.svg",
+      "category": "object",
+      "labels": { "zh": ["烧瓶", "实验"], "en": ["flask", "experiment"] },
+      "tags": ["object", "science"]
+    },
+    {
+      "id": "microscope",
+      "file": "svg/microscope.svg",
+      "category": "object",
+      "labels": { "zh": ["显微镜", "观察"], "en": ["microscope", "observe"] },
+      "tags": ["object", "science"]
     },
     {
       "id": "pulse",
@@ -46,6 +130,34 @@
       "tags": ["health", "rhythm"]
     },
     {
+      "id": "heart",
+      "file": "svg/heart.svg",
+      "category": "health",
+      "labels": { "zh": ["心形", "关怀"], "en": ["heart", "care"] },
+      "tags": ["health", "care"]
+    },
+    {
+      "id": "activity",
+      "file": "svg/activity.svg",
+      "category": "health",
+      "labels": { "zh": ["活动", "监测"], "en": ["activity", "monitor"] },
+      "tags": ["health", "rhythm"]
+    },
+    {
+      "id": "capsule",
+      "file": "svg/capsule.svg",
+      "category": "health",
+      "labels": { "zh": ["胶囊", "制剂"], "en": ["capsule", "dose"] },
+      "tags": ["health", "science"]
+    },
+    {
+      "id": "brain",
+      "file": "svg/brain.svg",
+      "category": "health",
+      "labels": { "zh": ["大脑", "认知"], "en": ["brain", "cognition"] },
+      "tags": ["health", "science"]
+    },
+    {
       "id": "layers",
       "file": "svg/layers.svg",
       "category": "abstract",
@@ -53,11 +165,60 @@
       "tags": ["abstract", "structure"]
     },
     {
-      "id": "check",
-      "file": "svg/check.svg",
-      "category": "status",
-      "labels": { "zh": ["完成", "通过"], "en": ["check", "done"] },
-      "tags": ["status", "done"]
+      "id": "arrow-right",
+      "file": "svg/arrow-right.svg",
+      "category": "abstract",
+      "labels": { "zh": ["向右", "前进"], "en": ["arrow right", "forward"] },
+      "tags": ["abstract", "direction"]
+    },
+    {
+      "id": "arrow-up",
+      "file": "svg/arrow-up.svg",
+      "category": "abstract",
+      "labels": { "zh": ["向上", "上升"], "en": ["arrow up", "rise"] },
+      "tags": ["abstract", "direction"]
+    },
+    {
+      "id": "bar-chart",
+      "file": "svg/bar-chart.svg",
+      "category": "abstract",
+      "labels": { "zh": ["柱状", "对比"], "en": ["bar chart", "compare"] },
+      "tags": ["abstract", "data"]
+    },
+    {
+      "id": "trend-up",
+      "file": "svg/trend-up.svg",
+      "category": "abstract",
+      "labels": { "zh": ["上升趋势", "走高"], "en": ["trend up", "increase"] },
+      "tags": ["abstract", "data"]
+    },
+    {
+      "id": "target",
+      "file": "svg/target.svg",
+      "category": "abstract",
+      "labels": { "zh": ["目标", "焦点"], "en": ["target", "focus"] },
+      "tags": ["abstract", "focus"]
+    },
+    {
+      "id": "sparkles",
+      "file": "svg/sparkles.svg",
+      "category": "abstract",
+      "labels": { "zh": ["闪光", "强调"], "en": ["sparkles", "emphasis"] },
+      "tags": ["abstract", "emphasis"]
+    },
+    {
+      "id": "zap",
+      "file": "svg/zap.svg",
+      "category": "abstract",
+      "labels": { "zh": ["闪电", "能量"], "en": ["bolt", "energy"] },
+      "tags": ["abstract", "energy"]
+    },
+    {
+      "id": "star",
+      "file": "svg/star.svg",
+      "category": "abstract",
+      "labels": { "zh": ["星标", "要点"], "en": ["star", "highlight"] },
+      "tags": ["abstract", "emphasis"]
     }
   ]
 }

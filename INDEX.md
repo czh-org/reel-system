@@ -41,6 +41,8 @@
 │   ├── none.json
 │   └── example-general-cn.json
 ├── adapters/
+│   └── python-pillow/
+├── golden/
 ├── checks/run_all.py
 ├── examples/
 └── .github/
@@ -115,7 +117,7 @@
 
 说明见 [assets/icons/README.md](assets/icons/README.md)，清单见 [manifest.json](assets/icons/manifest.json)。
 
-已登记：`sun`、`moon`、`clock`、`shield`、`pulse`、`layers`、`check`。
+v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`layers`、`check` 仍在，并增加了趋势、状态和科普机制用的线标。完整表见图标说明。
 
 ## 合规
 
@@ -132,6 +134,7 @@
 | --- | --- |
 | [adapters/README.md](adapters/README.md) | 如何接到 Python、HTML/Web 或 React |
 | [adapters/interface.md](adapters/interface.md) | 输入、B-roll 包、透明叠加和剪辑对照表 |
+| [adapters/python-pillow/README.md](adapters/python-pillow/README.md) | v0.2 参考渲染适配器 |
 
 ## 示例
 
@@ -142,6 +145,15 @@
 | [standalone-broll.sample.json](examples/scenes/standalone-broll.sample.json) | 独立 B-roll |
 | [bar-compare.sample.json](examples/scenes/bar-compare.sample.json) | 独立 B-roll，深色主题 |
 | [srt-package.sample.json](examples/scenes/srt-package.sample.json) | 按字幕时间轴包装 |
+
+## 标准样片
+
+说明见 [golden/README.md](golden/README.md)。由参考适配器生成，单文件小于 256 KiB。
+
+| 文件 | 主题 |
+| --- | --- |
+| [editorial-light-contact-sheet.webp](golden/editorial-light-contact-sheet.webp) | 浅色编辑感，`9:16` 拼版 |
+| [dark-tech-contact-sheet.webp](golden/dark-tech-contact-sheet.webp) | 深色技术，同一组画面 |
 
 ## 校验与协作
 

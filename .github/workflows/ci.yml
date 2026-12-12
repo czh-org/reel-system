@@ -1,5 +1,5 @@
-# 公开仓库只跑毫秒级结构校验，使用 GitHub 官方免费的 ubuntu-latest。
-# 视频渲染验收由外部机器人或本地按需执行，不放进本工作流。
+# 公开仓库使用 GitHub 官方免费的 ubuntu-latest。
+# 先跑毫秒级结构校验，再跑参考适配器的短冒烟。完整成片不放进本工作流。
 
 name: 校验
 
@@ -20,3 +20,12 @@ jobs:
 
       - name: 运行设计系统校验
         run: python3 checks/run_all.py
+
+      - name: 安装参考适配器依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python3 -m pip install --user --break-system-packages -r adapters/python-pillow/requirements.txt
+
+      - name: 运行参考适配器冒烟
+        run: python3 adapters/python-pillow/smoke_test.py

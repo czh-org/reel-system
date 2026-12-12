@@ -18,7 +18,9 @@ python3 checks/run_all.py
 | 仓库卫生 | `.gitignore` 隔离 `overrides/`、`.env` 和视频；`.gitattributes` 写明 Git LFS（Git 大文件存储）；单文件超过 256 KiB 且不是 LFS 指针则失败；视频、字体、密钥文件名直接拒绝；扫描疑似私钥和令牌 |
 | JSON 语法 | 所有 JSON 可解析，且没有重复键 |
 | Schema 关键字 | `schemas/` 只用校验器真正实现的 JSON Schema（JSON 结构约束）关键字 |
-| 受控图标 | `viewBox`、线宽、端点、禁止脚本和外链；清单与 `svg/` 一一对应 |
+| 受控图标 | `viewBox`、线宽、端点、禁止脚本和外链；清单与 `svg/` 一一对应，且不少于 24 个 |
+| 标准样片 | `golden/` 的两张 WebP 拼版存在、是真实图像，且小于 256 KiB |
+| 参考适配器 | `adapters/python-pillow` 的核心、渲染器和命令行路径都在 |
 | 主题 | 结构、继承、合并后的色彩角色和时长档 |
 | 组件与母题 | 参数锁，以及 `example.json` 覆盖每个变体 |
 | 合规规则 | 规则包结构；示例文案不得命中严重级别为错误的禁用词 |
@@ -26,6 +28,6 @@ python3 checks/run_all.py
 | 索引链接 | 全部 Markdown 的内部链接和标题锚点，包括 `INDEX.md` |
 | 文档与工作流 | 中文入口、英文版互链、更新日志，以及只在 `ubuntu-latest` 上运行本脚本的工作流 |
 
-GitHub 工作流见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。它不渲染视频。成片、抽帧和编导看片由外部机器人或本地按需做，避免占用公开仓库的免费额度之外的计算。
+GitHub 工作流见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。它先跑本脚本，再跑参考适配器的短冒烟，仍然只用免费的 `ubuntu-latest`。完整成片不放进工作流。标准样片在 [golden/](../golden/README.md)，单张必须小于 256 KiB。
 
 图标和主题的像素好不好看，用 [验收清单](../specs/REVIEW_CHECKLIST.md)，不由本脚本打分。
