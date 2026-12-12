@@ -729,13 +729,27 @@ def check_svg(path: Path, notes: list[str]) -> None:
 
 
 TYPE_BANDS = {
+    "hero": (120, 120, {800}),
     "heroNum": (88, 112, {700, 800}),
-    "title": (56, 68, {700}),
-    "cardTitle": (64, 72, {700}),
-    "subtitle": (34, 42, {600}),
-    "body": (28, 34, {500}),
-    "caption": (24, 26, {400, 500}),
+    "title": (68, 68, {700}),
+    "cardTitle": (56, 56, {700}),
+    "section": (48, 48, {600}),
+    "subtitle": (46, 46, {600}),
+    "label": (44, 44, {600}),
+    "body": (42, 42, {500}),
+    "caption": (30, 30, {500}),
+    "micro": (24, 24, {500}),
 }
+# 阅读层级。相邻两档必须严格变小，不能相等。
+TYPE_LADDER = (
+    ("hero", 120),
+    ("title", 68),
+    ("cardTitle", 56),
+    ("section", 48),
+    ("body", 42),
+    ("caption", 30),
+    ("micro", 24),
+)
 SPACING_LADDER = {"unit": 8, "xs": 8, "sm": 16, "md": 24, "lg": 32, "xl": 48, "2xl": 64}
 WEIGHT_NAMES = {"400": "Regular", "500": "Medium", "600": "Semibold", "700": "Bold", "800": "Heavy"}
 CJK_FONT_FILES = {
@@ -770,16 +784,37 @@ def note_type_scale(typography, label: str, notes: list[str]) -> None:
             notes.append(f"{label} 的 {name} 字号不在 {low}–{high}，且不得小于 {minimum}")
         if weight not in weights:
             notes.append(f"{label} 的 {name} 字重不在规定档位")
-    for name in ("label", "numeral"):
-        role = roles.get(name)
-        if not isinstance(role, dict) or not isinstance(role.get("size"), int) or role["size"] < minimum:
-            notes.append(f"{label} 的 {name} 小于最小字号")
     numeral = roles.get("numeral")
-    if isinstance(numeral, dict) and numeral.get("weight") not in {700, 800}:
+    if not isinstance(numeral, dict) or not isinstance(numeral.get("size"), int) or numeral["size"] < minimum:
+        notes.append(f"{label} 的 numeral 小于最小字号")
+    elif numeral.get("weight") not in {700, 800}:
         notes.append(f"{label} 的 numeral 必须用 700 或 800")
+    elif not (roles.get("heroNum", {}).get("size", 0) > numeral["size"] > roles.get("title", {}).get("size", 0)):
+        notes.append(f"{label} 的 numeral 必须落在 heroNum 与 title 之间")
     card_title = roles.get("cardTitle")
     if isinstance(card_title, dict) and abs(float(card_title.get("lineHeight", 0)) - 1.15) > 0.001:
         notes.append(f"{label} 的 cardTitle 行高必须是 1.15")
+    note_type_monotonicity(roles, label, notes)
+
+
+def note_type_monotonicity(roles: dict, label: str, notes: list[str]) -> None:
+    """hero > title > cardTitle > section > body > caption > micro，且等于规定字号。"""
+    previous_name = None
+    previous_size = None
+    for name, expected in TYPE_LADDER:
+        role = roles.get(name)
+        size = role.get("size") if isinstance(role, dict) else None
+        if not isinstance(size, int):
+            notes.append(f"{label} 缺少文字层级 {name}")
+            previous_name = None
+            previous_size = None
+            continue
+        if size != expected:
+            notes.append(f"{label} 的 {name} 应为 {expected}px，实际是 {size}px")
+        if previous_size is not None and size >= previous_size:
+            notes.append(f"{label} 的字号倒挂：{previous_name} {previous_size}px 必须大于 {name} {size}px")
+        previous_name = name
+        previous_size = size
 
 
 def note_spacing(block, label: str, notes: list[str]) -> None:
