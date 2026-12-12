@@ -7,6 +7,9 @@
 - golden/dark-tech-contact-sheet.webp
 
 两张都是 9:16 单元格，单文件小于 256 KiB。成片视频不入库。
+
+必须实际加载 MiSans 与 Geist。落到 Noto、DejaVu 或其他回退字体时直接失败。
+结构校验不跑这个脚本，因此没有这两套字体也能跑 checks/run_all.py。
 """
 
 from __future__ import annotations
@@ -43,6 +46,21 @@ COLUMNS = 4
 PIXEL_SCALE = 0.56
 DURATION = 6.0
 LIMIT = 240 * 1024
+
+
+def assert_brand_fonts(theme: Theme) -> None:
+    """标准样片只接受 MiSans 与 Geist。回退字体不能悄悄进 golden/。"""
+    expected = (("cjk", "MiSans", "中文"), ("latin", "Geist", "拉丁字母"))
+    banned = ("noto", "dejavu", "liberation", "droid", "wenquanyi")
+    for script, marker, label in expected:
+        face = theme.font(script, 700)
+        name = Path(face.path).name
+        folded = name.casefold()
+        if marker.casefold() not in folded or any(item in folded for item in banned):
+            raise SystemExit(
+                f"标准样片必须加载 {marker}，当前{label}字体是 {name}。"
+                "请用 REEL_FONT_DIR 指向含 MiSans 五档与 Geist 可变字体的目录。"
+            )
 
 
 def _font(theme: Theme, weight: int, size: int) -> ImageFont.FreeTypeFont:
@@ -132,6 +150,7 @@ def main() -> int:
     out_dir.mkdir(exist_ok=True)
     for theme_id in ("editorial-light", "dark-tech"):
         theme = Theme.load(theme_id, root=root)
+        assert_brand_fonts(theme)
         sheet = _compose(theme, icons, _panels(theme, icons))
         dest = out_dir / f"{theme_id}-contact-sheet.webp"
         _save(sheet, dest)
