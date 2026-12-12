@@ -1,4 +1,4 @@
-"""粒子占比。内圈是被包住的一份，外圈是还在外面的一份。"""
+"""粒子占比。大号百分比、外壳和阵列一起占满卡片。"""
 
 from __future__ import annotations
 
@@ -16,37 +16,37 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     ratio = lerp(before["ratio"], after["ratio"], progress)
     total = int(params["total"])
     wrapped = int(round(ratio * total))
-    footer = canvas.role_block("numeral") + canvas.role_block("caption") + canvas.px(28)
-    field = view.h - footer
-    radius = min(view.w, field) * 0.38
-    cx, cy = view.cx, view.y + field * 0.5
-    canvas.circle(cx, cy, radius, theme.rgba("tint"), outline=theme.rgb("grid"), width=canvas.px(1.5))
+    footer = canvas.role_block("heroNum") + canvas.role_block("label") + canvas.px(24)
+    field_h = max(canvas.px(220), view.h - footer)
+    radius = min(view.w * 0.42, field_h * 0.46)
+    cx, cy = view.cx, view.y + field_h * 0.52
+    canvas.circle(cx, cy, radius, theme.rgba("tint"), outline=theme.rgb("primary"), width=canvas.px(6))
+    canvas.circle(cx, cy, radius - canvas.px(14), outline=theme.rgba("primarySoft"), width=canvas.px(3))
     index = np.arange(total)
-    dist = np.sqrt((index + 0.5) / total) * radius * 0.86
+    dist = np.sqrt((index + 0.5) / total) * radius * 0.78
     theta = index * np.pi * (3 - np.sqrt(5))
     xs = cx + dist * np.cos(theta)
     ys = cy + dist * np.sin(theta)
-    dot = canvas.px(7)
-    free_color = theme.rgb("neutral")
+    dot = max(canvas.px(11), radius * 0.055)
     hot = lerp_rgb(theme.rgb(before["color"]), theme.rgb(after["color"]), progress)
     for i in range(total):
-        color = hot if i < wrapped else free_color
-        canvas.circle(float(xs[i]), float(ys[i]), dot, (*color, 255))
+        color = hot if i < wrapped else theme.rgb("neutral")
+        canvas.glossy_dot(float(xs[i]), float(ys[i]), dot, color)
     if wrapped:
-        ring = float(dist[wrapped - 1]) + dot * 1.8
-        canvas.circle(cx, cy, ring, outline=theme.rgb(after["color"]), width=canvas.px(2.5))
+        ring = float(dist[min(wrapped, total) - 1]) + dot * 2.2
+        canvas.circle(cx, cy, ring, outline=theme.rgb(after["color"]), width=canvas.px(5))
     percent = f"{int(round(ratio * 100))}%"
-    canvas.draw_text(percent, (cx, cy + radius + canvas.px(16)), role="numeral", color=theme.rgb("primary"), anchor="mt")
-    caption_y = view.bottom - canvas.px(4)
+    canvas.draw_text(percent, (cx, cy + radius + canvas.px(8)), role="heroNum", color=theme.rgb("primary"), anchor="mt")
+    caption_y = view.bottom - canvas.px(8)
     before_color = theme.rgb("ink") if progress < 0.5 else theme.rgb("sub")
     after_color = theme.rgb("primary") if progress >= 0.5 else theme.rgb("sub")
     left = canvas.draw_text(before["text"], (view.x, caption_y), role="label", color=before_color, anchor="lb")
-    icon = canvas.px(22)
-    icon_x = left[0] + left[2] + canvas.px(10)
-    canvas.draw_icon("arrow-right", icon_x, caption_y - icon - canvas.px(2), icon, theme.rgb("sub"))
-    canvas.draw_text(after["text"], (icon_x + icon + canvas.px(10), caption_y), role="label", color=after_color, anchor="lb")
-    legend_y = view.y
-    canvas.circle(view.x + dot, legend_y + dot, dot, (*hot, 255))
-    canvas.draw_text(params["wrappedLabel"], (view.x + canvas.px(22), legend_y + dot), role="caption", color=theme.rgb("ink"), anchor="lm")
-    canvas.circle(view.cx, legend_y + dot, dot, theme.rgba("neutral"))
-    canvas.draw_text(params["freeLabel"], (view.cx + canvas.px(16), legend_y + dot), role="caption", color=theme.rgb("sub"), anchor="lm")
+    icon = canvas.px(36)
+    icon_x = left[0] + left[2] + canvas.px(12)
+    canvas.draw_icon("arrow-right", icon_x, caption_y - icon, icon, theme.rgb("ink"))
+    canvas.draw_text(after["text"], (icon_x + icon + canvas.px(12), caption_y), role="label", color=after_color, anchor="lb")
+    dot_y = view.y + canvas.px(8)
+    canvas.glossy_dot(view.x + canvas.px(12), dot_y, canvas.px(12), hot)
+    canvas.draw_text(params["wrappedLabel"], (view.x + canvas.px(32), dot_y), role="body", color=theme.rgb("ink"), anchor="lm")
+    canvas.glossy_dot(view.cx, dot_y, canvas.px(12), theme.rgb("neutral"))
+    canvas.draw_text(params["freeLabel"], (view.cx + canvas.px(20), dot_y), role="body", color=theme.rgb("sub"), anchor="lm")

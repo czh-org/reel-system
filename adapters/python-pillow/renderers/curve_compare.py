@@ -1,4 +1,4 @@
-"""双曲线对比。只强调后出现、颜色为主色的那一条。"""
+"""双曲线对比。对照线先画完，主色曲线后画，面积和峰值都留在画面里。"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from core.theme import Theme
 from renderers.common import content_view, legend, span
 
 
-def _monotone(xs: np.ndarray, ys: np.ndarray, samples: int = 72):
+def _monotone(xs: np.ndarray, ys: np.ndarray, samples: int = 80):
     n = len(xs)
     if n < 3:
         t = np.linspace(0, 1, samples)
@@ -44,8 +44,7 @@ def _monotone(xs: np.ndarray, ys: np.ndarray, samples: int = 72):
             seg += 1
         span_x = xs[seg + 1] - xs[seg]
         t = 0 if span_x == 0 else (x - xs[seg]) / span_x
-        t2 = t * t
-        t3 = t2 * t
+        t2, t3 = t * t, t * t * t
         out_y[index] = (
             (2 * t3 - 3 * t2 + 1) * ys[seg]
             + (t3 - 2 * t2 + t) * span_x * tangent[seg]
@@ -61,17 +60,17 @@ def _clip(xs, ys, reveal: float):
     if reveal >= 0.999:
         return list(xs), list(ys)
     cutoff = xs[0] + (xs[-1] - xs[0]) * reveal
-    out_x = [xs[0]]
-    out_y = [ys[0]]
+    out_x = [float(xs[0])]
+    out_y = [float(ys[0])]
     for index in range(1, len(xs)):
         if xs[index] <= cutoff:
-            out_x.append(xs[index])
-            out_y.append(ys[index])
+            out_x.append(float(xs[index]))
+            out_y.append(float(ys[index]))
             continue
         width = xs[index] - xs[index - 1]
         t = 0 if width == 0 else (cutoff - xs[index - 1]) / width
-        out_x.append(xs[index - 1] + width * t)
-        out_y.append(ys[index - 1] + (ys[index] - ys[index - 1]) * t)
+        out_x.append(float(xs[index - 1] + width * t))
+        out_y.append(float(ys[index - 1] + (ys[index] - ys[index - 1]) * t))
         break
     return out_x, out_y
 
@@ -82,49 +81,45 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     series = params["series"]
     hero = next((index for index, item in enumerate(series) if item["color"] == "primary"), len(series) - 1)
     legend(canvas, theme, view.x, view.y, [(item["color"], item["name"]) for item in series])
-    caption_h = canvas.role_block("label")
-    plot = View(view.x, view.y + canvas.px(36), view.w, max(1, view.h - canvas.px(36) - caption_h - canvas.px(8)))
-    for frac, color, width in ((0.0, "ink", 1.6), (0.5, "grid", 1.0), (1.0, "grid", 1.0)):
+    footer = canvas.role_block("body") + canvas.px(36)
+    plot = View(view.x + canvas.px(8), view.y + canvas.px(52), view.w - canvas.px(16), max(80, view.h - canvas.px(64) - footer))
+    for frac, width in ((0.25, 2), (0.5, 2), (0.75, 2)):
         y = plot.bottom - plot.h * frac
-        canvas.line((plot.x, y), (plot.right, y), theme.rgb(color), canvas.px(width))
-    windows = ((0.02, 0.56), (0.30, 0.88))
+        canvas.line((plot.x, y), (plot.right, y), theme.rgb("grid"), canvas.px(width))
+    canvas.line((plot.x, plot.bottom), (plot.right, plot.bottom), theme.rgb("ink"), canvas.px(5))
+    windows = ((0.02, 0.5), (0.28, 0.82))
     drawn = []
     for index, item in enumerate(series):
         count = len(item["points"])
         xs = np.linspace(plot.x, plot.right, count)
-        ys = plot.bottom - (np.asarray(item["points"], dtype=float) / 100) * plot.h
+        ys = plot.bottom - (np.asarray(item["points"], dtype=float) / 100) * plot.h * 0.92
         sx, sy = _monotone(xs, ys)
         reveal = span(progress, *windows[min(index, 1)], "eio")
-        drawn.append((index, item, *_clip(sx, sy, reveal)))
-    for index, item, xs, ys in drawn:
+        drawn.append((index, item, *_clip(sx, sy, reveal), reveal))
+    for index, item, xs, ys, _reveal in drawn:
         if index == hero and len(xs) >= 2:
-            canvas.polygon([(xs[0], plot.bottom), *zip(xs, ys), (xs[-1], plot.bottom)], theme.rgba("primarySoft", 0.7))
-    for index, item, xs, ys in drawn:
+            canvas.polygon([(xs[0], plot.bottom), *zip(xs, ys), (xs[-1], plot.bottom)], theme.rgba("primarySoft", 0.9))
+    for index, item, xs, ys, _reveal in drawn:
         if index == hero or len(xs) < 2:
             continue
-        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(3.2))
-    for index, item, xs, ys in drawn:
+        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(6))
+    for index, item, xs, ys, reveal in drawn:
         if index != hero or len(xs) < 2:
             continue
-        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(3.6))
-        if span(progress, *windows[min(index, 1)], "eio") > 0.92 and item.get("peakLabel"):
+        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(8))
+        if reveal > 0.9 and item.get("peakLabel"):
             peak = min(range(len(ys)), key=lambda i: ys[i])
-            canvas.glow_circle(xs[peak], ys[peak], canvas.px(14), theme.rgb(item["color"]), 0.38)
-            canvas.circle(xs[peak], ys[peak], canvas.px(5.5), theme.rgba(item["color"]))
-            canvas.draw_text(
-                item["peakLabel"],
-                (xs[peak], ys[peak] - canvas.px(14)),
-                role="caption",
-                color=theme.rgb(item["color"]),
-                anchor="mb",
-            )
+            canvas.glow_circle(xs[peak], ys[peak], canvas.px(22), theme.rgb(item["color"]), 0.4)
+            canvas.circle(xs[peak], ys[peak], canvas.px(10), theme.rgba(item["color"]))
+            canvas.draw_text(item["peakLabel"], (xs[peak], ys[peak] - canvas.px(28)), role="label", color=theme.rgb(item["color"]), anchor="mb")
     if params.get("xLabel"):
-        canvas.draw_text(params["xLabel"], (plot.cx, view.bottom), role="label", color=theme.rgb("sub"), anchor="mb")
-    if params.get("areaLabel") and progress > 0.72:
-        canvas.draw_text(
-            params["areaLabel"],
-            (plot.right, plot.bottom - canvas.px(10)),
-            role="caption",
-            color=theme.rgb("ink"),
-            anchor="rb",
-        )
+        canvas.draw_text(params["xLabel"], (plot.cx, view.bottom - canvas.px(4)), role="caption", color=theme.rgb("sub"), anchor="mb")
+    if params.get("areaLabel") and progress > 0.62:
+        label = params["areaLabel"]
+        tw = canvas.px(34) * max(2, len(label))
+        pill_w = min(view.w * 0.72, tw + canvas.px(48))
+        pill_h = canvas.px(56)
+        x = view.cx - pill_w / 2
+        y = view.bottom - pill_h - canvas.px(8)
+        canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
+        canvas.draw_text(label, (view.cx, y + pill_h / 2), role="body", color=theme.rgb("onColor"), anchor="mm")
