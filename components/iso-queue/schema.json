@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "iso-queue",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "等轴排队", "en": "Isometric queue" },
+  "summary": {
+    "zh": "斜上方看的两层闸机：上层畅通，下层排队后逐个放行。用来比喻瓶颈，不画真实场所。",
+    "en": "Two isometric lanes: a clear upper lane and a lower lane that releases a queue."
+  },
+  "category": "metaphor",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    { "name": "topLabel", "type": "string", "required": true, "maxLength": 8, "description": { "zh": "上层文案", "en": "Upper lane label" } },
+    { "name": "bottomLabel", "type": "string", "required": true, "maxLength": 8, "description": { "zh": "下层文案", "en": "Lower lane label" } },
+    { "name": "streamCount", "type": "integer", "required": true, "minimum": 1, "maximum": 6 },
+    { "name": "crowdCount", "type": "integer", "required": true, "minimum": 3, "maximum": 12 },
+    { "name": "releaseInterval", "type": "number", "required": true, "minimum": 0.15, "maximum": 2 },
+    { "name": "agentColor", "type": "color-role", "required": true, "description": { "zh": "排队个体的色彩角色", "en": "Color role for queued agents" } }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 4 }
+}

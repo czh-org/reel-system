@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/component.schema.json",
+  "id": "circadian-arc",
+  "version": "0.1.0",
+  "kind": "motif",
+  "title": { "zh": "昼夜节律弧线", "en": "Circadian arc" },
+  "summary": {
+    "zh": "从早到晚的一条弧线。用已登记的太阳、月亮和时钟图标，代替每个镜头临时画的装饰。",
+    "en": "A dawn-to-dusk arc using only registered sun, moon and clock icons."
+  },
+  "category": "motif",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    { "name": "title", "type": "string", "required": false, "maxLength": 16, "description": { "zh": "可省略的标题", "en": "Optional title" } },
+    {
+      "name": "phases",
+      "type": "array",
+      "required": true,
+      "minItems": 3,
+      "maxItems": 5,
+      "uniqueField": "id",
+      "description": { "zh": "沿弧线排列的时段，标识不可重复", "en": "Phases along the arc, ids unique" },
+      "items": {
+        "type": "object",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "enum": ["dawn", "morning", "noon", "dusk", "night"]
+          },
+          { "name": "label", "type": "string", "required": true, "maxLength": 6 },
+          {
+            "name": "icon",
+            "type": "icon-id",
+            "required": true,
+            "enum": ["sun", "moon", "clock"]
+          }
+        ]
+      }
+    },
+    { "name": "showTrack", "type": "boolean", "required": true, "description": { "zh": "是否画出弧线轨道", "en": "Draw the arc track" } },
+    { "name": "progress", "type": "number", "required": false, "minimum": 0, "maximum": 1, "description": { "zh": "0 到 1。省略时由适配器播完整段弧线", "en": "0 to 1. Omit to animate the full arc" } }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 5 }
+}

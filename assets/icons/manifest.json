@@ -1,0 +1,63 @@
+{
+  "$schema": "../../schemas/icon-manifest.schema.json",
+  "version": "0.1.0",
+  "spec": {
+    "viewBox": "0 0 24 24",
+    "strokeWidth": 2,
+    "strokeLinecap": "round",
+    "strokeLinejoin": "round",
+    "fill": "none",
+    "stroke": "currentColor"
+  },
+  "icons": [
+    {
+      "id": "sun",
+      "file": "svg/sun.svg",
+      "category": "time",
+      "labels": { "zh": ["太阳", "白天", "日出"], "en": ["sun", "day", "daytime"] },
+      "tags": ["time", "day", "nature"]
+    },
+    {
+      "id": "moon",
+      "file": "svg/moon.svg",
+      "category": "time",
+      "labels": { "zh": ["月亮", "夜晚"], "en": ["moon", "night"] },
+      "tags": ["time", "night", "nature"]
+    },
+    {
+      "id": "clock",
+      "file": "svg/clock.svg",
+      "category": "time",
+      "labels": { "zh": ["时钟", "时长"], "en": ["clock", "duration"] },
+      "tags": ["time", "duration"]
+    },
+    {
+      "id": "shield",
+      "file": "svg/shield.svg",
+      "category": "object",
+      "labels": { "zh": ["防护", "屏障"], "en": ["shield", "barrier"] },
+      "tags": ["object", "safety"]
+    },
+    {
+      "id": "pulse",
+      "file": "svg/pulse.svg",
+      "category": "health",
+      "labels": { "zh": ["脉搏", "节律", "波形"], "en": ["pulse", "rhythm", "waveform"] },
+      "tags": ["health", "rhythm"]
+    },
+    {
+      "id": "layers",
+      "file": "svg/layers.svg",
+      "category": "abstract",
+      "labels": { "zh": ["层次", "分层"], "en": ["layers", "stack"] },
+      "tags": ["abstract", "structure"]
+    },
+    {
+      "id": "check",
+      "file": "svg/check.svg",
+      "category": "status",
+      "labels": { "zh": ["完成", "通过"], "en": ["check", "done"] },
+      "tags": ["status", "done"]
+    }
+  ]
+}

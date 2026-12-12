@@ -1,0 +1,69 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "curve-compare",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "双曲线对比", "en": "Curve compare" },
+  "summary": {
+    "zh": "两条曲线先后画出，比较峰值和曲线下面积。只讲一个差异。",
+    "en": "Draw two curves and compare peak and area. One difference only."
+  },
+  "category": "compare",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "maxLength": 16,
+      "description": { "zh": "画面标题", "en": "On-screen title" }
+    },
+    {
+      "name": "xLabel",
+      "type": "string",
+      "required": true,
+      "maxLength": 8,
+      "description": { "zh": "横轴名称", "en": "Horizontal axis label" }
+    },
+    {
+      "name": "yLabel",
+      "type": "string",
+      "required": false,
+      "maxLength": 8,
+      "description": { "zh": "纵轴名称，可省略", "en": "Optional vertical axis label" }
+    },
+    {
+      "name": "series",
+      "type": "array",
+      "required": true,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": { "zh": "恰好两条序列", "en": "Exactly two series" },
+      "items": {
+        "type": "object",
+        "fields": [
+          { "name": "name", "type": "string", "required": true, "maxLength": 8 },
+          { "name": "color", "type": "color-role", "required": true },
+          {
+            "name": "points",
+            "type": "array",
+            "required": true,
+            "minItems": 2,
+            "maxItems": 24,
+            "items": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          { "name": "peakLabel", "type": "string", "required": false, "maxLength": 8 }
+        ]
+      }
+    },
+    {
+      "name": "areaLabel",
+      "type": "string",
+      "required": false,
+      "maxLength": 12,
+      "description": { "zh": "面积结论，可省略", "en": "Optional area conclusion" }
+    }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 6, "maxSeries": 2 }
+}

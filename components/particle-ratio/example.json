@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "id": "default",
+      "params": {
+        "title": "占比变化",
+        "total": 24,
+        "before": { "ratio": 0.25, "text": "一开始", "color": "neutral" },
+        "after": { "ratio": 0.75, "text": "后来", "color": "primary" },
+        "wrappedLabel": "在内",
+        "freeLabel": "在外"
+      }
+    }
+  ]
+}

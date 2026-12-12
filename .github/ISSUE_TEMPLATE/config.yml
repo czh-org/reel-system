@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看贡献指南
+    url: https://github.com/czh-org/reel-system/blob/main/CONTRIBUTING.md
+    about: 新增主题、组件或母题前，先确认模块怎么拆、PR 怎么审。

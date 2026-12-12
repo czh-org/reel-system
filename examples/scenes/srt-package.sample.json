@@ -1,0 +1,53 @@
+{
+  "$schema": "../../schemas/scene.schema.json",
+  "id": "sample-srt-package",
+  "version": "0.1.0",
+  "mode": "srt-package",
+  "theme": "editorial-light",
+  "aspect": "16:9",
+  "fps": 30,
+  "duration": { "tier": "long", "seconds": 10 },
+  "safeArea": { "top": 0.06, "right": 0.05, "bottom": 0.12, "left": 0.05 },
+  "compliance": ["example-general-cn"],
+  "icons": "assets/icons/manifest.json",
+  "note": "按字幕时间轴包装的整片示例，不含真实字幕文件。",
+  "cues": [
+    {
+      "index": 1,
+      "start": 0,
+      "end": 4,
+      "text": "先看一天里的节奏变化",
+      "shot": {
+        "id": "day",
+        "component": "circadian-arc",
+        "params": {
+          "title": "一天的节奏",
+          "phases": [
+            { "id": "morning", "label": "早晨", "icon": "sun" },
+            { "id": "noon", "label": "正午", "icon": "sun" },
+            { "id": "night", "label": "夜晚", "icon": "moon" }
+          ],
+          "showTrack": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "start": 4,
+      "end": 10,
+      "text": "再用三张卡片把结论收住",
+      "shot": {
+        "id": "list",
+        "component": "checklist-cards",
+        "params": {
+          "title": "记住三点",
+          "steps": [
+            { "num": "1", "title": "看趋势", "sub": "先比方向" },
+            { "num": "2", "title": "看峰值", "sub": "再比高低" },
+            { "num": "3", "title": "看总量", "sub": "最后比面积" }
+          ]
+        }
+      }
+    }
+  ]
+}

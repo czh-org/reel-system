@@ -1,0 +1,41 @@
+{
+  "$schema": "../schemas/compliance.schema.json",
+  "id": "example-general-cn",
+  "version": "0.1.0",
+  "title": {
+    "zh": "通用中文示例",
+    "en": "General Chinese example"
+  },
+  "description": {
+    "zh": "只演示规则结构，词条是公开的常识性示例，不是任何机构的内部词表。正式项目请在本地 overrides/compliance/ 编写自己的包。",
+    "en": "Structure demo with generic sample terms, not a private lexicon. Keep real packs under local overrides/compliance/."
+  },
+  "locale": "zh-CN",
+  "enabled": true,
+  "rules": [
+    {
+      "id": "absolute-promise",
+      "severity": "error",
+      "kind": "forbidden-substring",
+      "terms": ["百分之百有效", "保证治愈", "立竿见影"],
+      "message": {
+        "zh": "避免绝对化承诺。",
+        "en": "Avoid absolute promises."
+      },
+      "suggestion": {
+        "zh": "改成“可能有助于”这类克制说法。",
+        "en": "Use hedged wording."
+      }
+    },
+    {
+      "id": "title-length",
+      "severity": "warn",
+      "kind": "max-length",
+      "maxLength": 16,
+      "message": {
+        "zh": "标题宜短，方便一眼读完。真正的字数上限以组件 Schema 为准。",
+        "en": "Keep titles short. Component schemas hold the enforceable limits."
+      }
+    }
+  ]
+}

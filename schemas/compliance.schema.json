@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "compliance.schema.json",
+  "title": "CompliancePack",
+  "description": "可插拔合规规则包。公开库只放通用示例，真实词表放在本地 overrides。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "version", "title", "description", "enabled", "rules"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "title": { "$ref": "#/$defs/bilingual" },
+    "description": { "$ref": "#/$defs/bilingual" },
+    "locale": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" },
+    "enabled": { "type": "boolean" },
+    "rules": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "bilingual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "en": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "kind", "message"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "severity": { "enum": ["error", "warn", "info"] },
+        "kind": { "enum": ["forbidden-substring", "required-substring", "max-length"] },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+        },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "message": { "$ref": "#/$defs/bilingual" },
+        "suggestion": { "$ref": "#/$defs/bilingual" }
+      }
+    }
+  }
+}

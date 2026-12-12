@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "id": "default",
+      "params": {
+        "title": "一天的节奏",
+        "phases": [
+          { "id": "morning", "label": "早晨", "icon": "sun" },
+          { "id": "noon", "label": "正午", "icon": "sun" },
+          { "id": "dusk", "label": "黄昏", "icon": "clock" },
+          { "id": "night", "label": "夜晚", "icon": "moon" }
+        ],
+        "showTrack": true,
+        "progress": 0.65
+      }
+    }
+  ]
+}

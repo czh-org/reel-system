@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "mechanisms",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "机制示意", "en": "Mechanisms" },
+  "summary": {
+    "zh": "五种抽象机制：通道运输、双层组装、屏障通过、结构对照、显微视野。不绑定具体行业。",
+    "en": "Five abstract mechanisms. Not tied to an industry."
+  },
+  "category": "mechanism",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    {
+      "name": "variant",
+      "type": "string",
+      "required": true,
+      "enum": ["channel-transport", "shell-assembly", "barrier-crossing", "structure-compare", "micro-view"]
+    },
+    { "name": "title", "type": "string", "required": true, "maxLength": 16 },
+    { "name": "inLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "outLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "carrierCount", "type": "integer", "required": false, "minimum": 3, "maximum": 12 },
+    { "name": "carrierColor", "type": "color-role", "required": false },
+    { "name": "innerLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "outerLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "shellColor", "type": "color-role", "required": false },
+    { "name": "blockedLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "passedLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "barrierColor", "type": "color-role", "required": false },
+    { "name": "intactLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "looseLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "intactColor", "type": "color-role", "required": false },
+    { "name": "looseColor", "type": "color-role", "required": false },
+    { "name": "caption", "type": "string", "required": false, "maxLength": 16 },
+    { "name": "markerCount", "type": "integer", "required": false, "minimum": 1, "maximum": 6 }
+  ],
+  "variants": [
+    {
+      "id": "channel-transport",
+      "title": { "zh": "通道运输", "en": "Channel transport" },
+      "allows": ["variant", "title", "inLabel", "outLabel", "carrierCount", "carrierColor"],
+      "required": ["variant", "title", "inLabel", "outLabel", "carrierCount", "carrierColor"]
+    },
+    {
+      "id": "shell-assembly",
+      "title": { "zh": "双层组装", "en": "Shell assembly" },
+      "allows": ["variant", "title", "innerLabel", "outerLabel", "shellColor"],
+      "required": ["variant", "title", "innerLabel", "outerLabel", "shellColor"]
+    },
+    {
+      "id": "barrier-crossing",
+      "title": { "zh": "屏障通过", "en": "Barrier crossing" },
+      "allows": ["variant", "title", "blockedLabel", "passedLabel", "barrierColor"],
+      "required": ["variant", "title", "blockedLabel", "passedLabel", "barrierColor"]
+    },
+    {
+      "id": "structure-compare",
+      "title": { "zh": "结构对照", "en": "Structure compare" },
+      "allows": ["variant", "title", "intactLabel", "looseLabel", "intactColor", "looseColor"],
+      "required": ["variant", "title", "intactLabel", "looseLabel", "intactColor", "looseColor"]
+    },
+    {
+      "id": "micro-view",
+      "title": { "zh": "显微视野", "en": "Micro view" },
+      "allows": ["variant", "title", "caption", "markerCount"],
+      "required": ["variant", "title", "caption", "markerCount"]
+    }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 5 }
+}

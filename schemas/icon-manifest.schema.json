@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "icon-manifest.schema.json",
+  "title": "IconManifest",
+  "description": "受控图标清单。线条规格写死，避免不同线宽的野图标混入。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "version", "spec", "icons"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viewBox", "strokeWidth", "strokeLinecap", "strokeLinejoin", "fill", "stroke"],
+      "properties": {
+        "viewBox": { "const": "0 0 24 24" },
+        "strokeWidth": { "const": 2 },
+        "strokeLinecap": { "const": "round" },
+        "strokeLinejoin": { "const": "round" },
+        "fill": { "const": "none" },
+        "stroke": { "const": "currentColor" }
+      }
+    },
+    "icons": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/icon" }
+    }
+  },
+  "$defs": {
+    "icon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "category", "labels", "tags"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^svg/[a-z0-9]+(?:-[a-z0-9]+)*\\.svg$"
+        },
+        "category": { "enum": ["time", "status", "object", "health", "abstract"] },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["zh", "en"],
+          "properties": {
+            "zh": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": { "type": "string", "minLength": 1, "maxLength": 16 }
+            },
+            "en": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "minLength": 2,
+            "maxLength": 24
+          }
+        }
+      }
+    }
+  }
+}
