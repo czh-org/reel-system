@@ -12,6 +12,8 @@
 
 - 根目录 `VERSION` 作为唯一仓库版本。参考适配器写出的 `guide.json`、`scene.resolved.json` 和合规报告改从这里取值。
 - 校验确认 `examples/themes` 不会进入生产主题目录。
+- `ROADMAP.md` 写下细粒度 SemVer 路线，以及 Spec（规范提案）、Ticket（议题）、Release（发布）三层治理。
+- `specs/PRINCIPLES.md` 写下十条 Step-Back（退后一步）准则和卡点触发速查表。
 
 ### 0.2.1 变更
 

@@ -12,6 +12,7 @@
 ├── INDEX.md
 ├── VERSION
 ├── CHANGELOG.md
+├── ROADMAP.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── SECURITY.md
@@ -19,6 +20,7 @@
 ├── specs/
 │   ├── DESIGN.md
 │   ├── AGENTS.md
+│   ├── PRINCIPLES.md
 │   └── REVIEW_CHECKLIST.md
 ├── schemas/
 │   ├── theme.schema.json
@@ -58,6 +60,7 @@
 | [AGENTS.md](AGENTS.md) | 指向 Agent 唯一入口的短指针 |
 | [VERSION](VERSION) | 仓库版本。SemVer 单行文本，是唯一副本 |
 | [CHANGELOG.md](CHANGELOG.md) | Keep a Changelog 更新日志，条目必须覆盖 `VERSION` |
+| [ROADMAP.md](ROADMAP.md) | 细粒度 SemVer 路线，以及 Spec（规范提案）、Ticket（议题）、Release（发布）三层治理 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 协作、审 PR、加模块 |
 | [SECURITY.md](SECURITY.md) | 如何私下报告漏洞 |
 | [LICENSE](LICENSE) | MIT |
@@ -69,6 +72,7 @@
 | [specs/DESIGN.md](specs/DESIGN.md) | 浅色编辑感解释型动效、色彩角色、字号阶梯、画幅、时长、密度 |
 | [Never-list](specs/DESIGN.md#never-list绝不做的事) | 绝不做的事 |
 | [specs/AGENTS.md](specs/AGENTS.md) | 给任意模型的精简入口 |
+| [specs/PRINCIPLES.md](specs/PRINCIPLES.md) | 十条 Step-Back 准则和卡点触发速查表 |
 | [specs/REVIEW_CHECKLIST.md](specs/REVIEW_CHECKLIST.md) | 编导和设计师的看片清单 |
 
 ## 结构约束
