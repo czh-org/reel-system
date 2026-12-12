@@ -263,15 +263,25 @@ class Canvas:
         )
 
     def card(self, view: View, theme: Theme | None = None) -> View:
-        """圆角卡片。返回扣掉内边距之后的区域。"""
+        """圆角卡片，带一层很轻的投影。返回扣掉内边距之后的区域。"""
         theme = theme or self.theme
-        radius = self.px(theme.raw["space"]["radius"]["lg"])
-        self.round_rect(view.box, radius, fill=theme.rgba("surface"), outline=theme.rgba("grid"), width=self.px(1))
-        return view.inset(self.px(theme.raw["space"]["unit"] * 2))
+        radius = self.px(36)
+        shift = self.px(10)
+        self.round_rect((view.x, view.y + shift, view.w, view.h), radius, fill=theme.rgba("ink", 0.08))
+        self.round_rect(view.box, radius, fill=theme.rgba("surface"), outline=theme.rgba("grid"), width=max(self.px(3), 1.5))
+        return view.inset(self.px(28))
 
     def pill(self, box, fill, outline=None, width: float = 1) -> None:
         """胶囊。圆角等于高度的一半。"""
         self.round_rect(box, box[3] / 2, fill=fill, outline=outline, width=width)
+
+    def glossy_dot(self, cx: float, cy: float, radius: float, color: tuple[int, int, int]) -> None:
+        """带高光的圆点，用来表示被搬运的粒子。"""
+        if radius <= 0:
+            return
+        self.circle(cx, cy, radius, (*color, 255))
+        highlight = self.theme.rgb("highlight")
+        self.circle(cx - radius * 0.28, cy - radius * 0.3, radius * 0.28, (*highlight, 220))
 
     def circle(self, cx, cy, radius, fill=None, outline=None, width: float = 1) -> None:
         box = ((cx - radius) * self.ss, (cy - radius) * self.ss, (cx + radius) * self.ss, (cy + radius) * self.ss)
@@ -395,7 +405,7 @@ class Canvas:
         if self.auditor is not None:
             self.auditor.observe(self.shot_id, text, role=role)
         spec = self.theme.role(role)
-        size = max(1.0, self.px(spec["size"]))
+        size = max(self.px(self.theme.min_size()), self.px(spec["size"]))
         weight = int(spec["weight"])
         runs = split_runs(text)
         fonts = [self._font(script, weight, size) for _, script in runs]
@@ -446,7 +456,7 @@ class Canvas:
     def _font(self, script: str, weight: int, size: float):
         face = self.theme.font(script, weight)
         px = max(1, int(round(size * self.ss)))
-        key = (face.path, face.index, px)
+        key = (face.path, face.index, px, face.weight, face.variable)
         cached = self._fonts.get(key)
         if cached is not None:
             return cached
@@ -454,6 +464,11 @@ class Canvas:
             font = ImageFont.truetype(face.path, size=px, index=face.index)
         except OSError:
             font = ImageFont.truetype(face.path, size=px, index=0)
+        if face.variable:
+            try:
+                font.set_variation_by_axes([int(face.weight)])
+            except Exception:
+                pass
         self._fonts[key] = font
         return font
 

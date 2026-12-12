@@ -1,8 +1,8 @@
 """加载主题 JSON，合并 extends，并解析字体回退链。
 
-中文默认 MiSans，拉丁字母与数字默认 Geist。环境变量 REEL_FONT_CJK、
-REEL_FONT_LATIN 可以是字体文件路径，也可以是字体家族名。找不到时依次尝试
-Noto Sans CJK SC、思源黑体，拉丁字母则落到 Inter、DejaVu Sans。
+中文默认 MiSans 的五档静态文件，拉丁字母与数字默认 Geist 可变字体的 wght 轴。
+环境变量 REEL_FONT_DIR 指向字体目录；REEL_FONT_CJK、REEL_FONT_LATIN 仍可指向单个文件或家族名。
+找不到时中文回退 Noto Sans CJK SC，拉丁字母回退 Inter、DejaVu Sans。
 """
 
 from __future__ import annotations
@@ -49,12 +49,22 @@ CJK_SAFETY = (
 )
 LATIN_SAFETY = ("DejaVu Sans", "Liberation Sans", "Nimbus Sans")
 _WEIGHTS = {400: "regular", 500: "medium", 600: "semibold", 700: "bold", 800: "black"}
+MISANS_FILES = {
+    400: "MiSans-Regular.ttf",
+    500: "MiSans-Medium.ttf",
+    600: "MiSans-Semibold.ttf",
+    700: "MiSans-Bold.ttf",
+    800: "MiSans-Heavy.ttf",
+}
+GEIST_VARIABLE = "Geist-VariableFont_wght.ttf"
 
 
 @dataclass(frozen=True)
 class FontFace:
     path: str
-    index: int
+    index: int = 0
+    variable: bool = False
+    weight: int = 400
 
 
 def _norm(name: str) -> str:
@@ -94,6 +104,37 @@ def _fc_match(family: str, weight: int) -> FontFace | None:
     except ValueError:
         face_index = 0
     return FontFace(file, face_index)
+
+
+def font_directories() -> list[Path]:
+    """REEL_FONT_DIR 优先，其次是共享字体目录和用户自定义目录。"""
+    found: list[Path] = []
+    env = os.environ.get("REEL_FONT_DIR", "").strip()
+    candidates = []
+    if env:
+        candidates.append(Path(env))
+    candidates.extend(
+        [
+            Path("/cursor/stores/bot/assets/fonts"),
+            Path.home() / ".local/share/fonts/custom",
+            Path.home() / ".local/share/fonts",
+        ]
+    )
+    for path in candidates:
+        if path.is_dir() and path not in found:
+            found.append(path)
+    return found
+
+
+def find_font_file(name: str) -> Path | None:
+    for directory in font_directories():
+        direct = directory / name
+        if direct.is_file():
+            return direct
+        matches = sorted(directory.rglob(name))
+        if matches:
+            return matches[0]
+    return None
 
 
 def _face_from_path(path: Path) -> FontFace:
@@ -235,11 +276,20 @@ class Theme:
             raise RenderError(f"未知时长档 {tier}")
         return int(tiers[tier])
 
+    def min_size(self) -> int:
+        return int(self.raw.get("typography", {}).get("minSizePx", 24))
+
     def font(self, script: str, weight: int) -> FontFace:
-        key = (script, int(weight))
+        weight = int(weight)
+        key = (script, weight)
         cached = self._fonts.get(key)
         if cached:
             return cached
+        block = self.raw["fonts"][script]
+        located = self._font_from_directory(script, weight, block)
+        if located is not None:
+            self._fonts[key] = located
+            return located
         safety = CJK_SAFETY if script == "cjk" else LATIN_SAFETY
         for name in [*_chain(script, self.raw["fonts"]), *safety]:
             if name.startswith("file:"):
@@ -251,4 +301,22 @@ class Theme:
                 self._fonts[key] = face
                 return face
         kind = "中文" if script == "cjk" else "拉丁字母"
-        raise RenderError(f"找不到{kind}字体。可设置 REEL_FONT_{'CJK' if script == 'cjk' else 'LATIN'}，或安装 Noto Sans CJK / DejaVu Sans。")
+        raise RenderError(
+            f"找不到{kind}字体。可设置 REEL_FONT_DIR，或安装 Noto Sans CJK / DejaVu Sans。"
+        )
+
+    def _font_from_directory(self, script: str, weight: int, block: dict) -> FontFace | None:
+        if script == "latin":
+            filename = str(block.get("variable") or GEIST_VARIABLE)
+            hit = find_font_file(filename)
+            if hit is not None:
+                return FontFace(str(hit), 0, True, weight)
+            return None
+        files = block.get("files") if isinstance(block.get("files"), dict) else {}
+        filename = str(files.get(str(weight)) or MISANS_FILES.get(weight, ""))
+        if not filename:
+            return None
+        hit = find_font_file(filename)
+        if hit is None:
+            return None
+        return FontFace(str(hit), 0, False, weight)
