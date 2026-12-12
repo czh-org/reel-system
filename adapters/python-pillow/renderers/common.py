@@ -17,7 +17,7 @@ def below_title(canvas: Canvas, theme: Theme, title: str | None) -> View:
     stage = canvas.stage_view().inset(canvas.space("xs"))
     if not title:
         return stage
-    canvas.draw_text(
+    box = canvas.draw_text(
         title,
         (stage.cx, stage.y),
         role="title",
@@ -25,7 +25,7 @@ def below_title(canvas: Canvas, theme: Theme, title: str | None) -> View:
         anchor="mt",
         max_width=stage.w * 0.94,
     )
-    used = canvas.role_block("title") + canvas.space("md")
+    used = max(canvas.role_block("title"), box[3]) + canvas.space("md")
     return View(stage.x, stage.y + used, stage.w, max(1, stage.h - used))
 
 

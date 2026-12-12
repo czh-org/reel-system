@@ -89,6 +89,31 @@ def _is_cjk(char: str) -> bool:
     )
 
 
+def wrap_tokens(text: str) -> list[str]:
+    """按汉字、西文单词和空白切开，供换行使用。汉字可以在字与字之间断开。"""
+    tokens: list[str] = []
+    word = ""
+    for char in text:
+        if _is_cjk(char):
+            if word:
+                tokens.append(word)
+                word = ""
+            tokens.append(char)
+        elif char.isspace():
+            if word:
+                tokens.append(word)
+                word = ""
+            if tokens and tokens[-1].isspace():
+                tokens[-1] += char
+            else:
+                tokens.append(char)
+        else:
+            word += char
+    if word:
+        tokens.append(word)
+    return tokens
+
+
 def split_runs(text: str) -> list[tuple[str, str]]:
     """把中英混排拆开。汉字走中文字体，拉丁字母和数字走拉丁字体。"""
     runs: list[tuple[str, str]] = []
@@ -420,18 +445,33 @@ class Canvas:
         if self.auditor is not None:
             self.auditor.observe(self.shot_id, text, role=role)
         spec = self.theme.role(role)
-        size = max(self.px(self.theme.min_size()), self.px(spec["size"]))
+        floor = self.px(self.theme.min_size())
+        size = max(floor, self.px(spec["size"]))
         weight = int(spec["weight"])
-        runs = split_runs(text)
-        fonts = [self._font(script, weight, size) for _, script in runs]
-        widths, ascent, descent = self._measure(runs, fonts)
-        if max_width and sum(widths) / self.ss > max_width:
-            scale = max(0.72, max_width / (sum(widths) / self.ss))
-            size *= scale
-            fonts = [self._font(script, weight, size) for _, script in runs]
-            widths, ascent, descent = self._measure(runs, fonts)
-        total_w = sum(widths) / self.ss
-        total_h = (ascent + descent) / self.ss
+        lines = self._wrap_lines(text, size, weight, max_width)
+        if lines is None and size > floor + 0.01:
+            best = None
+            lo, hi = floor, size
+            for _ in range(16):
+                mid = (lo + hi) / 2
+                attempt = self._wrap_lines(text, mid, weight, max_width)
+                if attempt is not None:
+                    best = (mid, attempt)
+                    lo = mid
+                else:
+                    hi = mid
+                if hi - lo < 0.25:
+                    break
+            if best is not None:
+                size, lines = best
+        if lines is None:
+            limit = "未限制" if max_width is None else f"{max_width:.1f}"
+            raise RenderError(
+                f"镜头 {self.shot_id} 的文字在最小字号 {self.theme.min_size()}px 下仍超出可用宽度 {limit}：{text}"
+            )
+        layouts = [self._layout_line(line, size, weight) for line in lines]
+        total_w = max(item[0] for item in layouts) / self.ss
+        total_h = sum(item[1] + item[2] for item in layouts) / self.ss
         x, y = xy
         if anchor[0] == "m":
             x -= total_w / 2
@@ -441,12 +481,20 @@ class Canvas:
             y -= total_h / 2
         elif len(anchor) > 1 and anchor[1] == "b":
             y -= total_h
-        cursor = x * self.ss
-        baseline = (y * self.ss) + ascent
         fill = (*(color or self.theme.rgb("ink")), 255)
-        for (run, _), font, width in zip(runs, fonts, widths):
-            self.draw.text((cursor, baseline), run, font=font, fill=fill, anchor="ls")
-            cursor += width
+        cursor_y = y * self.ss
+        for line_w, ascent, descent, pieces in layouts:
+            if anchor[0] == "m":
+                cursor = (xy[0] - line_w / self.ss / 2) * self.ss
+            elif anchor[0] == "r":
+                cursor = (xy[0] - line_w / self.ss) * self.ss
+            else:
+                cursor = xy[0] * self.ss
+            baseline = cursor_y + ascent
+            for (run, _), font, width in pieces:
+                self.draw.text((cursor, baseline), run, font=font, fill=fill, anchor="ls")
+                cursor += width
+            cursor_y += ascent + descent
         return (x, y, total_w, total_h)
 
     def draw_glyph_center(self, text: str, cx: float, cy: float, diameter: float, color: tuple[int, int, int], weight: int = 700) -> None:
@@ -503,6 +551,55 @@ class Canvas:
         if self.transparent:
             return out
         return out.convert("RGB")
+
+    def _text_width(self, text: str, size: float, weight: int) -> float:
+        width, _ascent, _descent, _pieces = self._layout_line(text, size, weight)
+        return width / self.ss
+
+    def _wrap_lines(self, text: str, size: float, weight: int, max_width: float | None) -> list[str] | None:
+        """在当前字号下换行。某个不可拆片段仍然超宽时返回 None，交给调用方决定是否收到最小字号。"""
+        if max_width is None:
+            return [text]
+        if max_width <= 0:
+            return None
+        if self._text_width(text, size, weight) <= max_width + 0.01:
+            return [text]
+        lines: list[str] = []
+        current = ""
+        for token in wrap_tokens(text):
+            if token.isspace():
+                if not current:
+                    continue
+                trial = current + token
+                if self._text_width(trial, size, weight) <= max_width + 0.01:
+                    current = trial
+                else:
+                    lines.append(current.rstrip())
+                    current = ""
+                continue
+            trial = current + token
+            if self._text_width(trial, size, weight) <= max_width + 0.01:
+                current = trial
+                continue
+            if current.strip():
+                lines.append(current.rstrip())
+                current = token
+            else:
+                current = token
+            if self._text_width(current, size, weight) > max_width + 0.01:
+                return None
+        if current.strip():
+            lines.append(current.rstrip())
+        return lines or None
+
+    def _layout_line(self, text: str, size: float, weight: int):
+        runs = split_runs(text)
+        if not runs:
+            return 0.0, 1, 0, []
+        fonts = [self._font(script, weight, size) for _, script in runs]
+        widths, ascent, descent = self._measure(runs, fonts)
+        pieces = list(zip(runs, fonts, widths))
+        return sum(widths), ascent, descent, pieces
 
     def _measure(self, runs, fonts):
         widths = []
