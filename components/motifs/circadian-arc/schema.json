@@ -1,7 +1,6 @@
 {
   "$schema": "../../../schemas/component.schema.json",
   "id": "circadian-arc",
-  "version": "0.1.0",
   "kind": "motif",
   "title": { "zh": "昼夜节律弧线", "en": "Circadian arc" },
   "summary": {

@@ -1,7 +1,6 @@
 {
   "$schema": "../schemas/theme.schema.json",
   "id": "dark-tech",
-  "version": "0.1.0",
   "extends": "editorial-light",
   "name": {
     "zh": "深色技术",

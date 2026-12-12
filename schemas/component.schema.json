@@ -5,7 +5,7 @@
   "description": "组件或母题的参数锁。字符串必须给出字数上限或枚举，数字必须给出上下限。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "version", "kind", "title", "summary", "category", "aspects", "durationTiers", "params", "density"],
+  "required": ["$schema", "id", "kind", "title", "summary", "category", "aspects", "durationTiers", "params", "density"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
     "id": {
@@ -14,7 +14,6 @@
       "minLength": 2,
       "maxLength": 64
     },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "kind": { "enum": ["component", "motif"] },
     "title": { "$ref": "#/$defs/bilingual" },
     "summary": { "$ref": "#/$defs/bilingual" },

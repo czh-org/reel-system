@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "iso-queue",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "等轴排队", "en": "Isometric queue" },
   "summary": {

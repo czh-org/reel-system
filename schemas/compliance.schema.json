@@ -5,7 +5,7 @@
   "description": "可插拔合规规则包。公开库只放通用示例，真实词表放在本地 overrides。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "version", "title", "description", "enabled", "rules"],
+  "required": ["$schema", "id", "title", "description", "enabled", "rules"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
     "id": {
@@ -14,7 +14,6 @@
       "minLength": 2,
       "maxLength": 64
     },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "title": { "$ref": "#/$defs/bilingual" },
     "description": { "$ref": "#/$defs/bilingual" },
     "locale": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" },

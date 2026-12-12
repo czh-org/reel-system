@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/scene.schema.json",
   "id": "sample-srt-package",
-  "version": "0.1.0",
   "mode": "srt-package",
   "theme": "editorial-light",
   "aspect": "16:9",

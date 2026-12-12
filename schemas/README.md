@@ -2,7 +2,7 @@
 
 [返回总索引](../INDEX.md)
 
-这里的 JSON Schema（JSON 结构约束）是文件形状的唯一来源。散文规范不能代替它。校验脚本实现了这些文件实际用到的草案 2020-12 子集：`type`、`required`、`properties`、`additionalProperties`、`pattern`、长度与数值范围、`items`、`enum`、`const`、`allOf`、`anyOf`、`oneOf`、`if` / `then` / `else`、文档内 `$ref`。不要写入校验器不认识的关键字，否则检查会失败。
+这里的 JSON Schema（JSON 结构约束）是文件形状的唯一来源。散文规范不能代替它。仓库版本只写在根目录 [VERSION](../VERSION)，这些文件不再各自抄一份。校验脚本实现了这些文件实际用到的草案 2020-12 子集：`type`、`required`、`properties`、`additionalProperties`、`pattern`、长度与数值范围、`items`、`enum`、`const`、`allOf`、`anyOf`、`oneOf`、`if` / `then` / `else`、文档内 `$ref`。不要写入校验器不认识的关键字，否则检查会失败。
 
 | 文件 | 管什么 |
 | --- | --- |

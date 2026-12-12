@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .canvas import contains_emoji
 from .errors import RenderError
-from .io import load_json, repo_root
+from .io import load_json, repo_root, repo_version
 
 
 def load_packs(pack_ids: list[str], root: Path | None = None) -> list[dict]:
@@ -120,7 +120,7 @@ class Auditor:
         else:
             summary = "命中需要拦截的规则"
         return {
-            "version": "0.2.0",
+            "version": repo_version(),
             "packs": [
                 {
                     "id": pack.get("id"),

@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/scene.schema.json",
   "id": "sample-bar-broll",
-  "version": "0.1.0",
   "mode": "broll",
   "theme": "dark-tech",
   "aspect": "16:9",

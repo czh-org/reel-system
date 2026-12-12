@@ -27,7 +27,6 @@
 ```json
 {
   "id": "my-account",
-  "version": "0.1.0",
   "extends": "editorial-light",
   "name": { "zh": "我的账号", "en": "My account" },
   "description": { "zh": "只放在本机。", "en": "Local only." },

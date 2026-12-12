@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "particle-ratio",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "粒子占比", "en": "Particle ratio" },
   "summary": {

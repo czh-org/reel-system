@@ -73,7 +73,7 @@ SCHEMA_KEYS = {
     "examples",
 }
 TEXT_SUFFIXES = {".md", ".json", ".py", ".svg", ".yml", ".yaml", ".txt"}
-TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE"}
+TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE", "VERSION"}
 ALLOWED_BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 FORBIDDEN_SUFFIXES = {
     ".mp4",
@@ -801,6 +801,24 @@ def note_font_weights(fonts, theme_id: str, notes: list[str]) -> None:
         notes.append(f"{theme_id} 的拉丁字体必须声明 Geist 可变字体")
 
 
+def repo_version() -> tuple[str, list[str]]:
+    """读取根目录 VERSION。不允许在校验脚本里写死版本号。"""
+    path = ROOT / "VERSION"
+    if not path.is_file():
+        return "", ["缺少 VERSION"]
+    try:
+        text = read_text(path)
+    except (UnicodeError, ValueError) as exc:
+        return "", [f"VERSION 无法读取：{exc}"]
+    notes: list[str] = []
+    if text.count("\n") != 1 or not text.endswith("\n") or text[:-1] != text[:-1].strip() or not text[:-1]:
+        notes.append("VERSION 必须是单行版本号，并以换行结束")
+    version = text.strip()
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
+        notes.append("VERSION 必须是主版本.次版本.补丁的 SemVer")
+    return version, notes
+
+
 def section(title: str, notes: list[str], ok_detail: str) -> tuple[str, str, list[str]]:
     if notes:
         return ("FAIL", title, notes)
@@ -816,6 +834,7 @@ def main() -> int:
         "README.md",
         "README.en.md",
         "INDEX.md",
+        "VERSION",
         "CHANGELOG.md",
         "CONTRIBUTING.md",
         "LICENSE",
@@ -1435,8 +1454,11 @@ def main() -> int:
         doc_notes.append("README.md 顶部需要链到 README.en.md")
     if "README.md" not in "\n".join(english.splitlines()[:12]):
         doc_notes.append("README.en.md 顶部需要链回 README.md")
-    if "0.1.0" not in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"):
-        doc_notes.append("CHANGELOG.md 需要记录 0.1.0")
+    version, version_notes = repo_version()
+    doc_notes.extend(version_notes)
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").is_file() else ""
+    if version and f"## [{version}]" not in changelog:
+        doc_notes.append(f"CHANGELOG.md 缺少与 VERSION {version} 对应的条目")
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8") if (ROOT / "LICENSE").is_file() else ""
     if "MIT License" not in license_text or "Permission is hereby granted" not in license_text:
         doc_notes.append("LICENSE 不是可识别的 MIT 文本")

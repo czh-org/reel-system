@@ -201,7 +201,6 @@ def main() -> int:
 
         scene = {
             "id": "smoke-broll",
-            "version": "0.2.0",
             "mode": "broll",
             "theme": "dark-tech",
             "aspect": "1:1",
@@ -234,7 +233,6 @@ def main() -> int:
 
         overlay_scene = {
             "id": "smoke-overlay",
-            "version": "0.2.0",
             "mode": "srt-package",
             "theme": "editorial-light",
             "aspect": "16:9",

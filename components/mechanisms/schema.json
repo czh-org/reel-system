@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/component.schema.json",
   "id": "mechanisms",
-  "version": "0.1.0",
   "kind": "component",
   "title": { "zh": "机制示意", "en": "Mechanisms" },
   "summary": {

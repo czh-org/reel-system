@@ -1,7 +1,6 @@
 {
   "$schema": "../schemas/theme.schema.json",
   "id": "editorial-light",
-  "version": "0.1.0",
   "extends": null,
   "name": {
     "zh": "浅色编辑感",

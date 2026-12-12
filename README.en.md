@@ -10,7 +10,7 @@ This is a public repository. It contains no company-specific names, private prod
 
 `specs/` says how pictures should behave. `schemas/` holds the JSON Schema that locks file shape. `themes/` holds design tokens. `components/` holds picture parts, and `components/motifs/` holds reusable scene moods. `assets/icons/` is the controlled icon set. `compliance/` holds pluggable rule packs. Renderers connect through an adapter; the contract is in `adapters/`.
 
-Versions follow SemVer. The current release is v0.2.0. Collaboration happens through pull requests. The reference contact sheets are WebP files under 256 KiB. If a larger preview ever has to be stored, it goes through Git LFS. Finished `.mp4`, `.mov` and `.webm` files stay out of the repository.
+Versions follow SemVer. The only copy is the root `VERSION` file, currently v0.2.1. Collaboration happens through pull requests. The reference contact sheets are WebP files under 256 KiB. If a larger preview ever has to be stored, it goes through Git LFS. Finished `.mp4`, `.mov` and `.webm` files stay out of the repository.
 
 ## Check in 30 seconds
 

@@ -10,6 +10,7 @@
 .
 ├── README.md / README.en.md
 ├── INDEX.md
+├── VERSION
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -55,7 +56,8 @@
 | [README.md](README.md) | 简体中文首页 |
 | [README.en.md](README.en.md) | 完整英文版 |
 | [AGENTS.md](AGENTS.md) | 指向 Agent 唯一入口的短指针 |
-| [CHANGELOG.md](CHANGELOG.md) | SemVer 更新日志，含 v0.1.0 |
+| [VERSION](VERSION) | 仓库版本。SemVer 单行文本，是唯一副本 |
+| [CHANGELOG.md](CHANGELOG.md) | Keep a Changelog 更新日志，条目必须覆盖 `VERSION` |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 协作、审 PR、加模块 |
 | [SECURITY.md](SECURITY.md) | 如何私下报告漏洞 |
 | [LICENSE](LICENSE) | MIT |

@@ -27,7 +27,7 @@ python3 checks/run_all.py
 | 合规规则 | 规则包结构；示例文案不得命中严重级别为错误的禁用词 |
 | 场景示例 | 独立 B-roll 与字幕包装都能对上组件参数 |
 | 索引链接 | 全部 Markdown 的内部链接和标题锚点，包括 `INDEX.md` |
-| 文档与工作流 | 中文入口、英文版互链、更新日志，以及只在 `ubuntu-latest` 上运行本脚本的工作流 |
+| 文档与工作流 | 中文入口、英文版互链、根目录 `VERSION`，以及更新日志里必须有对应条目；工作流只在 `ubuntu-latest` 上运行本脚本 |
 
 GitHub 工作流见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。它先跑本脚本，再跑参考适配器的短冒烟，仍然只用免费的 `ubuntu-latest`。完整成片不放进工作流。标准样片在 [golden/](../golden/README.md)，单张必须小于 256 KiB。
 

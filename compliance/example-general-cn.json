@@ -1,7 +1,6 @@
 {
   "$schema": "../schemas/compliance.schema.json",
   "id": "example-general-cn",
-  "version": "0.1.0",
   "title": {
     "zh": "通用中文示例",
     "en": "General Chinese example"
