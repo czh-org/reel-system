@@ -697,10 +697,12 @@ def check_svg(path: Path, notes: list[str]) -> None:
 TYPE_BANDS = {
     "heroNum": (88, 112, {700, 800}),
     "title": (56, 68, {700}),
+    "cardTitle": (64, 72, {700}),
     "subtitle": (34, 42, {600}),
     "body": (28, 34, {500}),
     "caption": (24, 26, {400, 500}),
 }
+SPACING_LADDER = {"unit": 8, "xs": 8, "sm": 16, "md": 24, "lg": 32, "xl": 48, "2xl": 64}
 WEIGHT_NAMES = {"400": "Regular", "500": "Medium", "600": "Semibold", "700": "Bold", "800": "Heavy"}
 CJK_FONT_FILES = {
     "400": "MiSans-Regular.ttf",
@@ -741,6 +743,14 @@ def note_type_scale(typography, label: str, notes: list[str]) -> None:
     numeral = roles.get("numeral")
     if isinstance(numeral, dict) and numeral.get("weight") not in {700, 800}:
         notes.append(f"{label} 的 numeral 必须用 700 或 800")
+    card_title = roles.get("cardTitle")
+    if isinstance(card_title, dict) and abs(float(card_title.get("lineHeight", 0)) - 1.15) > 0.001:
+        notes.append(f"{label} 的 cardTitle 行高必须是 1.15")
+
+
+def note_spacing(block, label: str, notes: list[str]) -> None:
+    if block.get("spacing") != SPACING_LADDER:
+        notes.append(f"{label} 的 spacing 必须是 8px 栅格：xs 8、sm 16、md 24、lg 32、xl 48、2xl 64")
 
 
 def note_font_weights(fonts, theme_id: str, notes: list[str]) -> None:
@@ -1090,9 +1100,11 @@ def main() -> int:
             theme_notes.append(f"{theme_id} 合并后的时长档位被改动")
         if path_rel.startswith("themes/"):
             note_type_scale(themes[theme_id].get("typography"), f"{theme_id} 文件", theme_notes)
+            note_spacing(themes[theme_id], f"{theme_id} 文件", theme_notes)
             note_font_weights(resolved.get("fonts"), theme_id, theme_notes)
         else:
             note_type_scale(resolved.get("typography"), f"{theme_id} 合并后", theme_notes)
+        note_spacing(resolved, f"{theme_id} 合并后", theme_notes)
     if "editorial-light" not in public_ids or "dark-tech" not in public_ids:
         theme_notes.append("缺少 editorial-light 或 dark-tech")
     if themes.get("dark-tech", {}).get("extends") != "editorial-light":
