@@ -1,8 +1,8 @@
 """加载主题 JSON，合并 extends，并解析字体回退链。
 
 中文默认 MiSans 的五档静态文件，拉丁字母与数字默认 Geist 可变字体的 wght 轴。
-环境变量 REEL_FONT_DIR 指向字体目录；REEL_FONT_CJK、REEL_FONT_LATIN 仍可指向单个文件或家族名。
-找不到时中文回退 Noto Sans CJK SC，拉丁字母回退 Inter、DejaVu Sans。
+环境变量 REEL_FONT_DIR 或命令行 --font-dir 指向字体目录；留空时依次查找仓库内 fonts/ 与用户字体目录。
+REEL_FONT_CJK、REEL_FONT_LATIN 仍可指向单个文件或家族名。找不到时中文回退 Noto Sans CJK SC，拉丁字母回退 Inter、DejaVu Sans。
 """
 
 from __future__ import annotations
@@ -107,19 +107,16 @@ def _fc_match(family: str, weight: int) -> FontFace | None:
 
 
 def font_directories() -> list[Path]:
-    """REEL_FONT_DIR 优先，其次是共享字体目录和用户自定义目录。"""
+    """REEL_FONT_DIR 优先，其次是仓库 fonts/ 与用户字体目录。"""
     found: list[Path] = []
+    candidates: list[Path] = []
     env = os.environ.get("REEL_FONT_DIR", "").strip()
-    candidates = []
     if env:
         candidates.append(Path(env))
-    candidates.extend(
-        [
-            Path("/cursor/stores/bot/assets/fonts"),
-            Path.home() / ".local/share/fonts/custom",
-            Path.home() / ".local/share/fonts",
-        ]
-    )
+    candidates.append(repo_root() / "fonts")
+    home = Path.home()
+    candidates.append(home / ".local" / "share" / "fonts" / "custom")
+    candidates.append(home / ".local" / "share" / "fonts")
     for path in candidates:
         if path.is_dir() and path not in found:
             found.append(path)

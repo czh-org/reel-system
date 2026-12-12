@@ -16,6 +16,7 @@ python3 checks/run_all.py
 | --- | --- |
 | 必要文件 | v0.1 约定的入口文件都在 |
 | 仓库卫生 | `.gitignore` 隔离 `overrides/`、`.env` 和视频；`.gitattributes` 写明 Git LFS（Git 大文件存储）；单文件超过 256 KiB 且不是 LFS 指针则失败；视频、字体、密钥文件名直接拒绝；扫描疑似私钥和令牌 |
+| 环境路径 | 已跟踪文本文件不得出现本机环境目录、macOS 用户目录或 Linux 家目录的绝对路径。检查脚本里的正则定义整段跳过，不误伤自己 |
 | JSON 语法 | 所有 JSON 可解析，且没有重复键 |
 | Schema 关键字 | `schemas/` 只用校验器真正实现的 JSON Schema（JSON 结构约束）关键字 |
 | 受控图标 | `viewBox`、线宽、端点、禁止脚本和外链；清单与 `svg/` 一一对应，且不少于 24 个 |

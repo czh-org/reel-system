@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,10 @@ from core.validate import component_dirs, load_case, validate_params
 from core.video import _save
 
 
+def _add_font_dir(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--font-dir", type=Path, help="字体目录。设置后优先于环境变量 REEL_FONT_DIR")
+
+
 def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--theme", default="editorial-light", help="主题 id，例如 editorial-light、dark-tech、account-override")
     parser.add_argument("--override", type=Path, help="可选的主题覆盖 JSON")
@@ -25,6 +30,7 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--compliance", action="append", help="合规包 id，可重复。默认 none")
     parser.add_argument("--pixel-scale", type=float, default=1.0, help="相对主题参考像素的缩放，1 为全尺寸")
     parser.add_argument("--supersample", type=int, default=2, help="超采样倍数，默认 2")
+    _add_font_dir(parser)
 
 
 def _params(args, root: Path) -> dict:
@@ -153,6 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     scene.add_argument("--override", type=Path)
     scene.add_argument("--pixel-scale", type=float, default=1.0)
     scene.add_argument("--supersample", type=int, default=2)
+    _add_font_dir(scene)
     scene.set_defaults(func=cmd_render_scene)
     return parser
 
@@ -160,6 +167,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    font_dir = getattr(args, "font_dir", None)
+    if font_dir is not None:
+        os.environ["REEL_FONT_DIR"] = str(font_dir)
     try:
         return args.func(args)
     except RenderError as exc:

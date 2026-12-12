@@ -16,7 +16,7 @@ python3 -m pip install -r adapters/python-pillow/requirements.txt
 export REEL_FONT_DIR=/path/to/fonts
 ```
 
-不设置时会查找 `/cursor/stores/bot/assets/fonts` 和 `~/.local/share/fonts/custom`。仍可用 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向单个文件或家族名。找不到时中文回退到 Noto Sans CJK SC，拉丁字母回退到 Inter，然后是 DejaVu Sans。字体二进制不要提交进公开仓库。
+不设置时依次查找仓库内 `fonts/`、`~/.local/share/fonts/custom` 和 `~/.local/share/fonts`。`still`、`render`、`render-scene` 也可以传 `--font-dir`，它优先于环境变量。仍可用 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 指向单个文件或家族名。找不到时中文回退到 Noto Sans CJK SC，拉丁字母回退到 Inter，然后是 DejaVu Sans。字体二进制不要提交进公开仓库。
 
 ## 命令
 

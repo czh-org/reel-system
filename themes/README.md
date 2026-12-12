@@ -37,4 +37,4 @@
 
 适配器的读取顺序是：先读 `themes/`，再读 `overrides/themes/`（若存在）。同 id 时本地文件覆盖公开文件。教学用的最小示例见 [examples/themes/account-override.sample.json](../examples/themes/account-override.sample.json)，里面的颜色不是品牌。
 
-字体文件不入库。默认寻找 MiSans 与 Geist，找不到再用回退字体。路径可用环境变量 `REEL_FONT_CJK` 与 `REEL_FONT_LATIN` 覆盖，示例见仓库根目录的 `.env.example`。
+字体文件不入库。默认寻找 MiSans 与 Geist，找不到再用回退字体。目录可用环境变量 `REEL_FONT_DIR` 或命令行 `--font-dir` 指定；留空时查找仓库内 `fonts/` 和用户字体目录。单个文件仍可用 `REEL_FONT_CJK` 与 `REEL_FONT_LATIN` 覆盖，示例见仓库根目录的 `.env.example`。
