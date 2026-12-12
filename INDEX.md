@@ -92,7 +92,7 @@
 | `editorial-light` | [editorial-light.json](themes/editorial-light.json) | 浅色编辑感，完整根主题 |
 | `dark-tech` | [dark-tech.json](themes/dark-tech.json) | 深色技术，继承浅色主题 |
 
-私有覆盖的教学示例：[account-override.sample.json](examples/themes/account-override.sample.json)。
+私有覆盖的教学示例，不在生产目录：[account-override.sample.json](examples/themes/account-override.sample.json)。
 
 ## 组件
 

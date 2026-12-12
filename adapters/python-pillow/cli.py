@@ -24,7 +24,7 @@ def _add_font_dir(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_common(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--theme", default="editorial-light", help="主题 id，例如 editorial-light、dark-tech、account-override")
+    parser.add_argument("--theme", default="editorial-light", help="生产主题 id，例如 editorial-light、dark-tech。教学主题请用 --override")
     parser.add_argument("--override", type=Path, help="可选的主题覆盖 JSON")
     parser.add_argument("--aspect", default="9:16", choices=["9:16", "16:9", "1:1", "4:5"])
     parser.add_argument("--compliance", action="append", help="合规包 id，可重复。默认 none")
@@ -50,6 +50,13 @@ def cmd_list(_args) -> int:
         parent = data.get("extends")
         extra = f"（继承 {parent}）" if parent else ""
         print(f"  {theme_id}  {name}{extra}")
+    example_dir = root / "examples" / "themes"
+    if example_dir.is_dir():
+        print("示例主题（不在生产目录）")
+        for path in sorted(example_dir.glob("*.json")):
+            data = load_json(path)
+            name = (data.get("name") or {}).get("zh", "")
+            print(f"  {data.get('id')}  {name}  {path.relative_to(root).as_posix()}")
     print("组件")
     for component, folder in component_dirs(root).items():
         example = load_json(folder / "example.json")

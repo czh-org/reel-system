@@ -172,12 +172,10 @@ def deep_merge(base, child):
 
 
 def load_catalog(root: Path | None = None, extra: list[Path] | None = None) -> dict[str, dict]:
+    """生产主题目录只含 themes/ 与本地 overrides/themes/。教学文件由调用方经 extra 显式传入。"""
     root = root or repo_root()
     paths: list[Path] = []
     paths.extend(sorted((root / "themes").glob("*.json")))
-    examples = root / "examples" / "themes"
-    if examples.is_dir():
-        paths.extend(sorted(examples.glob("*.json")))
     overrides = root / "overrides" / "themes"
     if overrides.is_dir():
         paths.extend(sorted(overrides.glob("*.json")))
@@ -226,7 +224,7 @@ class Theme:
         self._fonts: dict[tuple[str, int], FontFace] = {}
 
     @classmethod
-    def load(cls, theme_id: str, override: Path | None = None, root: Path | None = None) -> "Theme":
+    def load(cls, theme_id: str | None = None, override: Path | None = None, root: Path | None = None) -> "Theme":
         root = root or repo_root()
         extra = [override] if override else []
         catalog = load_catalog(root, extra)

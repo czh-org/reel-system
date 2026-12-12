@@ -11,10 +11,12 @@
 ### 0.2.1 新增
 
 - 根目录 `VERSION` 作为唯一仓库版本。参考适配器写出的 `guide.json`、`scene.resolved.json` 和合规报告改从这里取值。
+- 校验确认 `examples/themes` 不会进入生产主题目录。
 
 ### 0.2.1 变更
 
 - 更新日志改为 Keep a Changelog。校验读取 `VERSION`，并核对本文有对应的 `## [版本]` 条目。
+- 示例主题只留在 `examples/themes/`。生产主题目录不再扫描它；试用时用 `--override` 显式传入。
 
 ### 0.2.1 移除
 

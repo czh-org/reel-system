@@ -819,6 +819,17 @@ def repo_version() -> tuple[str, list[str]]:
     return version, notes
 
 
+def function_source(text: str, name: str) -> str:
+    marker = f"def {name}("
+    start = text.find(marker)
+    if start < 0:
+        return ""
+    nxt = text.find("\ndef ", start + len(marker))
+    if nxt < 0:
+        return text[start:]
+    return text[start:nxt]
+
+
 def section(title: str, notes: list[str], ok_detail: str) -> tuple[str, str, list[str]]:
     if notes:
         return ("FAIL", title, notes)
@@ -1186,6 +1197,47 @@ def main() -> int:
     if themes.get("editorial-light", {}).get("extends") is not None:
         theme_notes.append("editorial-light 必须是完整根主题，extends 为 null")
     results.append(section("主题", theme_notes, f"{len(public_ids)} 个公开主题，{len(themes) - len(public_ids)} 个覆盖示例"))
+
+    isolation_notes: list[str] = []
+    example_dir = ROOT / "examples" / "themes"
+    example_paths = sorted(example_dir.glob("*.json")) if example_dir.is_dir() else []
+    if not example_paths:
+        isolation_notes.append("examples/themes 缺少教学主题，无法证明它与生产目录隔离")
+    example_ids: set[str] = set()
+    for path in example_paths:
+        path_rel = rel(path)
+        data = documents.get(path_rel)
+        if not isinstance(data, dict):
+            isolation_notes.append(f"{path_rel} 不是主题对象")
+            continue
+        example_id = data.get("id")
+        if not isinstance(example_id, str):
+            isolation_notes.append(f"{path_rel} 缺少 id")
+            continue
+        example_ids.add(example_id)
+        if (ROOT / "themes" / f"{example_id}.json").is_file():
+            isolation_notes.append(f"示例主题 {example_id} 泄漏到 themes/{example_id}.json")
+        if data.get("extends") not in public_ids:
+            isolation_notes.append(f"{path_rel} 必须继承 themes/ 里的生产主题")
+    for theme_id in sorted(example_ids & public_ids):
+        isolation_notes.append(f"示例主题 {theme_id} 与生产主题 id 重复")
+    for path in sorted((ROOT / "themes").glob("*.sample.json")):
+        isolation_notes.append(f"{rel(path)} 是示例文件，不能放进生产主题目录")
+    catalog_path = ROOT / "adapters" / "python-pillow" / "core" / "theme.py"
+    catalog_source = function_source(catalog_path.read_text(encoding="utf-8"), "load_catalog") if catalog_path.is_file() else ""
+    if not catalog_source:
+        isolation_notes.append("找不到 load_catalog，无法确认生产主题目录")
+    elif "examples" in catalog_source:
+        isolation_notes.append("load_catalog 仍引用 examples，示例主题会混入生产目录")
+    elif 'root / "themes"' not in catalog_source:
+        isolation_notes.append("load_catalog 必须读取 themes/ 生产目录")
+    results.append(
+        section(
+            "示例主题隔离",
+            isolation_notes,
+            f"{len(public_ids)} 个生产主题与 {len(example_ids)} 个示例主题没有混目录",
+        )
+    )
 
     component_notes: list[str] = []
     components: dict[str, dict] = {}
