@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .canvas import contains_emoji
+from .kit import contains_emoji
 from .errors import RenderError
 from .io import load_json, repo_root, repo_version
 

@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .errors import RenderError
 from .io import load_json, repo_root
+from .kit import contains_emoji
 from .svgdraw import rasterize_svg
 from .theme import Theme
 
@@ -66,14 +67,6 @@ def easing(name: str, t: float) -> float:
         guess = clamp(guess - (x - t) / dx)
     u = 1 - guess
     return 3 * u * u * guess * y1 + 3 * u * guess * guess * y2 + guess**3
-
-
-def contains_emoji(text: str) -> bool:
-    for char in text:
-        code = ord(char)
-        if code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0E, 0xFE0F, 0x200D):
-            return True
-    return False
 
 
 def _is_cjk(char: str) -> bool:

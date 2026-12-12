@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import os
 import re
@@ -19,6 +20,22 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_kit():
+    path = ROOT / "adapters" / "python-pillow" / "core" / "kit.py"
+    spec = importlib.util.spec_from_file_location("reel_shared_kit", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("无法加载共享校验工具")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_KIT = _load_kit()
+contains_emoji = _KIT.contains_emoji
+deep_merge = _KIT.deep_merge
+seen_duplicate = _KIT.seen_duplicate
 SIZE_LIMIT = 256 * 1024
 TIER_SECONDS = {"short": 3, "standard": 6, "long": 10}
 COLOR_ROLES = (
@@ -109,6 +126,7 @@ SVG_TAGS = {"svg", "g", "path", "circle", "rect", "line", "polyline", "polygon",
 IMPORT_ALLOW = {
     "__future__",
     "ast",
+    "importlib",
     "json",
     "os",
     "re",
@@ -316,14 +334,6 @@ def walk_schema_keywords(node, path, root, notes: list[str]) -> None:
                     notes.append(f"{path} 断掉的 $ref：{value}")
 
 
-def contains_emoji(text: str) -> bool:
-    for char in text:
-        code = ord(char)
-        if code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0E, 0xFE0F, 0x200D):
-            return True
-    return False
-
-
 def path_leak_patterns() -> list[tuple[str, re.Pattern[str]]]:
     """片段拼接。本函数整段不参与扫描，避免定义误伤自己。"""
     folded = [
@@ -439,17 +449,6 @@ def heading_slugs(text: str) -> list[str]:
     return slugs
 
 
-def deep_merge(base, child):
-    if isinstance(base, dict) and isinstance(child, dict):
-        merged = dict(base)
-        for key, value in child.items():
-            if key == "extends":
-                continue
-            merged[key] = deep_merge(merged[key], value) if key in merged else value
-        return merged
-    return child
-
-
 def check_range(value, spec, path, notes: list[str]) -> None:
     if "minimum" in spec and value < spec["minimum"]:
         notes.append(f"{path} 小于 {spec['minimum']}")
@@ -509,11 +508,8 @@ def check_value(value, spec: dict, icon_ids: set[str], path: str, notes: list[st
             item_path = f"{path}[{index}]"
             check_value(item, item_spec, icon_ids, item_path, notes)
             field = spec.get("uniqueField")
-            if field and isinstance(item, dict):
-                marker = item.get(field)
-                if marker in seen:
-                    notes.append(f"{item_path}.{field} 重复")
-                seen.append(marker)
+            if field and isinstance(item, dict) and seen_duplicate(seen, item.get(field)):
+                notes.append(f"{item_path}.{field} 重复")
     elif kind == "object":
         if not isinstance(value, dict):
             notes.append(f"{path} 必须是对象")
