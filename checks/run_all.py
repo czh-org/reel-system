@@ -694,6 +694,69 @@ def check_svg(path: Path, notes: list[str]) -> None:
             notes.append(f"{rel(path)} 不允许 style 属性")
 
 
+TYPE_BANDS = {
+    "heroNum": (88, 112, {700, 800}),
+    "title": (56, 68, {700}),
+    "subtitle": (34, 42, {600}),
+    "body": (28, 34, {500}),
+    "caption": (24, 26, {400, 500}),
+}
+WEIGHT_NAMES = {"400": "Regular", "500": "Medium", "600": "Semibold", "700": "Bold", "800": "Heavy"}
+CJK_FONT_FILES = {
+    "400": "MiSans-Regular.ttf",
+    "500": "MiSans-Medium.ttf",
+    "600": "MiSans-Semibold.ttf",
+    "700": "MiSans-Bold.ttf",
+    "800": "MiSans-Heavy.ttf",
+}
+
+
+def note_type_scale(typography, label: str, notes: list[str]) -> None:
+    if not isinstance(typography, dict):
+        notes.append(f"{label} 缺少 typography")
+        return
+    minimum = typography.get("minSizePx")
+    if not isinstance(minimum, int) or minimum < 24:
+        notes.append(f"{label} 的 minSizePx 必须大于等于 24")
+        minimum = 24
+    roles = typography.get("roles")
+    if not isinstance(roles, dict):
+        notes.append(f"{label} 缺少字号阶梯")
+        return
+    for name, (low, high, weights) in TYPE_BANDS.items():
+        role = roles.get(name)
+        if not isinstance(role, dict):
+            notes.append(f"{label} 缺少文字层级 {name}")
+            continue
+        size = role.get("size")
+        weight = role.get("weight")
+        if not isinstance(size, int) or size < minimum or not low <= size <= high:
+            notes.append(f"{label} 的 {name} 字号不在 {low}–{high}，且不得小于 {minimum}")
+        if weight not in weights:
+            notes.append(f"{label} 的 {name} 字重不在规定档位")
+    for name in ("label", "numeral"):
+        role = roles.get(name)
+        if not isinstance(role, dict) or not isinstance(role.get("size"), int) or role["size"] < minimum:
+            notes.append(f"{label} 的 {name} 小于最小字号")
+    numeral = roles.get("numeral")
+    if isinstance(numeral, dict) and numeral.get("weight") not in {700, 800}:
+        notes.append(f"{label} 的 numeral 必须用 700 或 800")
+
+
+def note_font_weights(fonts, theme_id: str, notes: list[str]) -> None:
+    if not isinstance(fonts, dict):
+        notes.append(f"{theme_id} 合并后缺少字体字重映射")
+        return
+    cjk = fonts.get("cjk") if isinstance(fonts.get("cjk"), dict) else {}
+    latin = fonts.get("latin") if isinstance(fonts.get("latin"), dict) else {}
+    if cjk.get("weightNames") != WEIGHT_NAMES or latin.get("weightNames") != WEIGHT_NAMES:
+        notes.append(f"{theme_id} 的字重名称必须是 Regular / Medium / Semibold / Bold / Heavy")
+    if cjk.get("files") != CJK_FONT_FILES:
+        notes.append(f"{theme_id} 的中文字体必须按字重映射到 MiSans 静态文件")
+    if latin.get("variable") != "Geist-VariableFont_wght.ttf":
+        notes.append(f"{theme_id} 的拉丁字体必须声明 Geist 可变字体")
+
+
 def section(title: str, notes: list[str], ok_detail: str) -> tuple[str, str, list[str]]:
     if notes:
         return ("FAIL", title, notes)
@@ -1025,6 +1088,11 @@ def main() -> int:
         tiers = motion.get("tiers", {}) if isinstance(motion, dict) else {}
         if tiers != TIER_SECONDS:
             theme_notes.append(f"{theme_id} 合并后的时长档位被改动")
+        if path_rel.startswith("themes/"):
+            note_type_scale(themes[theme_id].get("typography"), f"{theme_id} 文件", theme_notes)
+            note_font_weights(resolved.get("fonts"), theme_id, theme_notes)
+        else:
+            note_type_scale(resolved.get("typography"), f"{theme_id} 合并后", theme_notes)
     if "editorial-light" not in public_ids or "dark-tech" not in public_ids:
         theme_notes.append("缺少 editorial-light 或 dark-tech")
     if themes.get("dark-tech", {}).get("extends") != "editorial-light":
