@@ -104,8 +104,8 @@ def _compose(theme: Theme, icons: IconLibrary, frames: list[tuple[Image.Image, s
     sheet = Image.new("RGB", (width, height), bg)
     draw = ImageDraw.Draw(sheet)
     title_font = _font(theme, 700, 36)
-    sub_font = _font(theme, 400, 20)
-    label_font = _font(theme, 500, 22)
+    sub_font = _font(theme, 500, 24)
+    label_font = _font(theme, 500, 24)
     draw.text((pad, pad), theme.raw["name"]["zh"], fill=ink, font=title_font)
     draw.text((pad, pad + 46), "标准样片 · 画幅 9:16", fill=sub, font=sub_font)
     top = pad + header_h
