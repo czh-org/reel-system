@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "particle-ratio",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "粒子占比", "en": "Particle ratio" },
+  "summary": {
+    "zh": "一群粒子里，被包住的比例从开始跳到后来。适合讲覆盖率、命中率这类占比。",
+    "en": "A field of particles whose wrapped share moves from a start ratio to an end ratio."
+  },
+  "category": "ratio",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    { "name": "title", "type": "string", "required": true, "maxLength": 16, "description": { "zh": "画面标题", "en": "Title" } },
+    { "name": "total", "type": "integer", "required": true, "minimum": 8, "maximum": 40, "description": { "zh": "粒子总数，只作示意", "en": "Particle count, illustrative only" } },
+    {
+      "name": "before",
+      "type": "object",
+      "required": true,
+      "fields": [
+        { "name": "ratio", "type": "number", "required": true, "minimum": 0, "maximum": 1 },
+        { "name": "text", "type": "string", "required": true, "maxLength": 12 },
+        { "name": "color", "type": "color-role", "required": true }
+      ]
+    },
+    {
+      "name": "after",
+      "type": "object",
+      "required": true,
+      "fields": [
+        { "name": "ratio", "type": "number", "required": true, "minimum": 0, "maximum": 1 },
+        { "name": "text", "type": "string", "required": true, "maxLength": 12 },
+        { "name": "color", "type": "color-role", "required": true }
+      ]
+    },
+    { "name": "wrappedLabel", "type": "string", "required": true, "maxLength": 8 },
+    { "name": "freeLabel", "type": "string", "required": true, "maxLength": 8 }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 5 }
+}

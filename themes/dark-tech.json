@@ -1,0 +1,35 @@
+{
+  "$schema": "../schemas/theme.schema.json",
+  "id": "dark-tech",
+  "version": "0.1.0",
+  "extends": "editorial-light",
+  "name": {
+    "zh": "深色技术",
+    "en": "Dark Tech"
+  },
+  "description": {
+    "zh": "深色底与亮文字。未写明的字体、字号、间距、描边、动效和画幅全部继承浅色编辑感，只替换色彩角色。",
+    "en": "Dark surfaces and light text. Unspecified type, space, stroke, motion and frames inherit Editorial Light."
+  },
+  "colors": {
+    "bg": "#0A0E17",
+    "surface": "#111827",
+    "ink": "#F1F5F9",
+    "sub": "#94A3B8",
+    "grid": "#2C384E",
+    "primary": "#38BDF8",
+    "primarySoft": "#104E74",
+    "accent": "#FBBF24",
+    "accentDark": "#D97706",
+    "accentLight": "#FDE68A",
+    "neutral": "#64748B",
+    "neutralSoft": "#475569",
+    "neutralSofter": "#334155",
+    "secondary": "#2DD4BF",
+    "positive": "#34D399",
+    "negative": "#FB7185",
+    "tint": "#0E2438",
+    "onColor": "#FFFFFF",
+    "highlight": "#FEF3C7"
+  }
+}

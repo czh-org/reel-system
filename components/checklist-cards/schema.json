@@ -1,0 +1,33 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "checklist-cards",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "步骤清单", "en": "Checklist cards" },
+  "summary": {
+    "zh": "两到四张步骤卡依次出现并打勾。竖屏纵排，横屏横排，由适配器决定。",
+    "en": "Two to four step cards enter and check off. The adapter chooses the layout."
+  },
+  "category": "list",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    { "name": "title", "type": "string", "required": true, "maxLength": 16, "description": { "zh": "画面标题", "en": "Title" } },
+    {
+      "name": "steps",
+      "type": "array",
+      "required": true,
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "fields": [
+          { "name": "num", "type": "string", "required": true, "maxLength": 2 },
+          { "name": "title", "type": "string", "required": true, "maxLength": 10 },
+          { "name": "sub", "type": "string", "required": true, "maxLength": 16 }
+        ]
+      }
+    }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 6, "maxCards": 4 }
+}

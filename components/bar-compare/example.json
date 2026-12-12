@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "id": "multiplier",
+      "params": {
+        "variant": "multiplier",
+        "title": "倍数对比",
+        "bars": [
+          { "label": "基线", "value": 1, "color": "neutral", "finalText": "1倍" },
+          { "label": "对照", "value": 3, "color": "primary", "finalText": "3倍" }
+        ],
+        "suffix": "倍",
+        "baseline": 1,
+        "summary": "差距清楚"
+      }
+    },
+    {
+      "id": "stacked",
+      "params": {
+        "variant": "stacked",
+        "title": "利用比例",
+        "columns": [
+          { "label": "少量", "used": 70, "unused": 30 },
+          { "label": "加量", "used": 40, "unused": 60 }
+        ],
+        "usedLabel": "已利用",
+        "unusedLabel": "未利用"
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene.schema.json",
+  "title": "Scene",
+  "description": "渲染器无关的分镜协议。mode=broll 是独立 B-roll；mode=srt-package 是按字幕时间轴包装的整片。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "version", "mode", "theme", "aspect", "fps", "duration", "compliance"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "mode": { "enum": ["broll", "srt-package"] },
+    "theme": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "aspect": { "enum": ["9:16", "16:9", "1:1", "4:5"] },
+    "fps": { "enum": [24, 25, 30] },
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "seconds"],
+      "properties": {
+        "tier": { "enum": ["short", "standard", "long"] },
+        "seconds": { "type": "number", "minimum": 0.5, "maximum": 30 }
+      }
+    },
+    "safeArea": { "$ref": "#/$defs/safe" },
+    "compliance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 64
+      }
+    },
+    "icons": { "const": "assets/icons/manifest.json" },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/shot" }
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/cue" }
+    },
+    "note": { "type": "string", "minLength": 1, "maxLength": 200 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "mode": { "const": "broll" } },
+        "required": ["mode"]
+      },
+      "then": { "required": ["shots"] }
+    },
+    {
+      "if": {
+        "properties": { "mode": { "const": "srt-package" } },
+        "required": ["mode"]
+      },
+      "then": { "required": ["cues"] }
+    }
+  ],
+  "$defs": {
+    "safe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["top", "right", "bottom", "left"],
+      "properties": {
+        "top": { "type": "number", "minimum": 0, "maximum": 0.4 },
+        "right": { "type": "number", "minimum": 0, "maximum": 0.4 },
+        "bottom": { "type": "number", "minimum": 0, "maximum": 0.4 },
+        "left": { "type": "number", "minimum": 0, "maximum": 0.4 }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "component", "params"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "minimum": 0 },
+        "params": { "type": "object" }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "start", "end", "text", "shot"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 1, "maximum": 999 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "minimum": 0 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shot": { "$ref": "#/$defs/shot" }
+      }
+    }
+  }
+}

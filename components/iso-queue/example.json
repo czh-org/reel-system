@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "id": "default",
+      "params": {
+        "topLabel": "畅通",
+        "bottomLabel": "排队",
+        "streamCount": 3,
+        "crowdCount": 8,
+        "releaseInterval": 0.4,
+        "agentColor": "accent"
+      }
+    }
+  ]
+}

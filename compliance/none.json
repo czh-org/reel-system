@@ -1,0 +1,15 @@
+{
+  "$schema": "../schemas/compliance.schema.json",
+  "id": "none",
+  "version": "0.1.0",
+  "title": {
+    "zh": "不启用规则",
+    "en": "No rules"
+  },
+  "description": {
+    "zh": "空规则包。需要词表时换成别的包，或在本地 overrides/compliance/ 挂上私有规则。",
+    "en": "Empty pack. Swap in another pack, or mount a private pack under local overrides/compliance/."
+  },
+  "enabled": true,
+  "rules": []
+}

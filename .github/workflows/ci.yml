@@ -1,0 +1,22 @@
+# 公开仓库只跑毫秒级结构校验，使用 GitHub 官方免费的 ubuntu-latest。
+# 视频渲染验收由外部机器人或本地按需执行，不放进本工作流。
+
+name: 校验
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 结构与卫生
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 运行设计系统校验
+        run: python3 checks/run_all.py

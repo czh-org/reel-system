@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component.schema.json",
+  "title": "Component",
+  "description": "组件或母题的参数锁。字符串必须给出字数上限或枚举，数字必须给出上下限。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "version", "kind", "title", "summary", "category", "aspects", "durationTiers", "params", "density"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "kind": { "enum": ["component", "motif"] },
+    "title": { "$ref": "#/$defs/bilingual" },
+    "summary": { "$ref": "#/$defs/bilingual" },
+    "category": { "enum": ["compare", "ratio", "metaphor", "mechanism", "list", "motif"] },
+    "aspects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": { "enum": ["9:16", "16:9", "1:1", "4:5"] }
+    },
+    "durationTiers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "enum": ["short", "standard", "long"] }
+    },
+    "params": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/param" }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/variant" }
+    },
+    "density": { "$ref": "#/$defs/density" }
+  },
+  "$defs": {
+    "bilingual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "en": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "type": {
+          "enum": ["string", "number", "integer", "boolean", "array", "object", "color-role", "icon-id"]
+        },
+        "required": { "type": "boolean" },
+        "description": { "$ref": "#/$defs/bilingual" },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "minLength": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "minItems": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "maxItems": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "enum": { "type": "array", "minItems": 1, "maxItems": 32 },
+        "items": { "$ref": "#/$defs/param" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/param" }
+        },
+        "uniqueField": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "sumFields": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        },
+        "sumEquals": { "type": "number" }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "allows", "required"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "title": { "$ref": "#/$defs/bilingual" },
+        "allows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        }
+      }
+    },
+    "density": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxSimultaneousTextBlocks"],
+      "properties": {
+        "maxSimultaneousTextBlocks": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "maxSeries": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "maxCards": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    }
+  }
+}

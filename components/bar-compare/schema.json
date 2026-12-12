@@ -1,0 +1,83 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "id": "bar-compare",
+  "version": "0.1.0",
+  "kind": "component",
+  "title": { "zh": "柱状对比", "en": "Bar compare" },
+  "summary": {
+    "zh": "两种变体：倍数柱依次长高，或左右堆叠已利用与未利用。",
+    "en": "Two variants: growing multiplier bars, or stacked used versus unused."
+  },
+  "category": "compare",
+  "aspects": ["9:16", "16:9", "1:1", "4:5"],
+  "durationTiers": ["short", "standard", "long"],
+  "params": [
+    {
+      "name": "variant",
+      "type": "string",
+      "required": true,
+      "enum": ["multiplier", "stacked"],
+      "description": { "zh": "multiplier 为倍数柱，stacked 为堆叠柱", "en": "multiplier or stacked" }
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "maxLength": 16,
+      "description": { "zh": "画面标题", "en": "On-screen title" }
+    },
+    {
+      "name": "bars",
+      "type": "array",
+      "required": false,
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "fields": [
+          { "name": "label", "type": "string", "required": true, "maxLength": 8 },
+          { "name": "value", "type": "number", "required": true, "minimum": 0, "maximum": 100 },
+          { "name": "color", "type": "color-role", "required": true },
+          { "name": "finalText", "type": "string", "required": true, "maxLength": 8 }
+        ]
+      }
+    },
+    { "name": "suffix", "type": "string", "required": false, "maxLength": 4 },
+    { "name": "baseline", "type": "number", "required": false, "minimum": 0, "maximum": 100 },
+    { "name": "summary", "type": "string", "required": false, "maxLength": 16 },
+    {
+      "name": "columns",
+      "type": "array",
+      "required": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "sumFields": ["used", "unused"],
+        "sumEquals": 100,
+        "fields": [
+          { "name": "label", "type": "string", "required": true, "maxLength": 8 },
+          { "name": "used", "type": "number", "required": true, "minimum": 0, "maximum": 100 },
+          { "name": "unused", "type": "number", "required": true, "minimum": 0, "maximum": 100 }
+        ]
+      }
+    },
+    { "name": "usedLabel", "type": "string", "required": false, "maxLength": 8 },
+    { "name": "unusedLabel", "type": "string", "required": false, "maxLength": 8 }
+  ],
+  "variants": [
+    {
+      "id": "multiplier",
+      "title": { "zh": "倍数柱", "en": "Multiplier bars" },
+      "allows": ["variant", "title", "bars", "suffix", "baseline", "summary"],
+      "required": ["variant", "title", "bars"]
+    },
+    {
+      "id": "stacked",
+      "title": { "zh": "堆叠柱", "en": "Stacked bars" },
+      "allows": ["variant", "title", "columns", "usedLabel", "unusedLabel"],
+      "required": ["variant", "title", "columns", "usedLabel", "unusedLabel"]
+    }
+  ],
+  "density": { "maxSimultaneousTextBlocks": 6 }
+}

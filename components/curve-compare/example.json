@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "id": "default",
+      "params": {
+        "title": "趋势对比",
+        "xLabel": "时间",
+        "yLabel": "程度",
+        "series": [
+          { "name": "方案甲", "color": "neutral", "points": [10, 28, 46, 40, 30], "peakLabel": "较早" },
+          { "name": "方案乙", "color": "primary", "points": [8, 18, 36, 70, 62], "peakLabel": "更高" }
+        ],
+        "areaLabel": "面积更大"
+      }
+    }
+  ]
+}

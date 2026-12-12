@@ -1,0 +1,68 @@
+# 私有品牌覆盖层。真实账号配色、内部词表只放这里，禁止进入公开仓库。
+overrides/
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials.json
+secrets.json
+*.secret
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.Python
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 编辑器与系统垃圾
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# 缓存、构建与渲染输出目录
+.cache/
+tmp/
+temp/
+dist/
+build/
+out/
+output/
+renders/
+render/
+previews/
+
+# 渲染产物、字体与压缩包（视频不要入库；字体许可亦不入库）
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.gif
+*.wav
+*.mp3
+*.zip
+*.psd
+*.ttf
+*.otf
+*.ttc
+*.woff
+*.woff2
+
+# 日志
+*.log

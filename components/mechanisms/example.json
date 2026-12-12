@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "id": "channel-transport",
+      "params": {
+        "variant": "channel-transport",
+        "title": "通道运输",
+        "inLabel": "进入",
+        "outLabel": "离开",
+        "carrierCount": 6,
+        "carrierColor": "accent"
+      }
+    },
+    {
+      "id": "shell-assembly",
+      "params": {
+        "variant": "shell-assembly",
+        "title": "双层组装",
+        "innerLabel": "内层",
+        "outerLabel": "外层",
+        "shellColor": "primary"
+      }
+    },
+    {
+      "id": "barrier-crossing",
+      "params": {
+        "variant": "barrier-crossing",
+        "title": "屏障对照",
+        "blockedLabel": "被挡住",
+        "passedLabel": "穿过去",
+        "barrierColor": "neutral"
+      }
+    },
+    {
+      "id": "structure-compare",
+      "params": {
+        "variant": "structure-compare",
+        "title": "结构对照",
+        "intactLabel": "完整",
+        "looseLabel": "松散",
+        "intactColor": "positive",
+        "looseColor": "negative"
+      }
+    },
+    {
+      "id": "micro-view",
+      "params": {
+        "variant": "micro-view",
+        "title": "显微视野",
+        "caption": "示意对焦",
+        "markerCount": 4
+      }
+    }
+  ]
+}

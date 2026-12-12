@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/theme.schema.json",
+  "id": "account-override",
+  "version": "0.1.0",
+  "extends": "editorial-light",
+  "name": {
+    "zh": "账号覆盖示例",
+    "en": "Account override sample"
+  },
+  "description": {
+    "zh": "演示只改主色和强调色。这是教学示例，不是品牌。真实账号文件请放在本地 overrides/themes/，不要提交到公开库。",
+    "en": "Sample that overrides primary and accent only. Real account files belong in local overrides/themes/."
+  },
+  "colors": {
+    "primary": "#2563EB",
+    "primarySoft": "#DBEAFE",
+    "accent": "#EA580C",
+    "accentDark": "#C2410C",
+    "accentLight": "#FDBA74"
+  }
+}
