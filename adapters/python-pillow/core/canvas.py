@@ -221,6 +221,10 @@ class Canvas:
         """把短边 1080 上的设计像素换成当前画幅的逻辑像素。"""
         return design * min(self.w, self.h) / 1080
 
+    def space(self, step: str) -> float:
+        """8px 栅格阶梯，已按当前画幅缩放。"""
+        return self.px(self.theme.space(step))
+
     def role_block(self, role: str) -> float:
         spec = self.theme.role(role)
         return self.px(spec["size"] * spec.get("lineHeight", 1.2))
@@ -268,8 +272,8 @@ class Canvas:
         radius = self.px(36)
         shift = self.px(10)
         self.round_rect((view.x, view.y + shift, view.w, view.h), radius, fill=theme.rgba("ink", 0.08))
-        self.round_rect(view.box, radius, fill=theme.rgba("surface"), outline=theme.rgba("grid"), width=max(self.px(3), 1.5))
-        return view.inset(self.px(28))
+        self.round_rect(view.box, radius, fill=theme.rgba("surface"), outline=theme.rgba("grid"), width=max(self.px(2), 1.5))
+        return view.inset(self.space("lg"))
 
     def pill(self, box, fill, outline=None, width: float = 1) -> None:
         """胶囊。圆角等于高度的一半。"""

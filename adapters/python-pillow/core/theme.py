@@ -220,7 +220,7 @@ class Theme:
         missing = [name for name in COLOR_ROLES if name not in resolved.get("colors", {})]
         if missing:
             raise RenderError(f"主题 {resolved.get('id')} 缺少色彩角色：{', '.join(missing)}")
-        for key in ("fonts", "typography", "space", "stroke", "motion", "aspects"):
+        for key in ("fonts", "typography", "spacing", "space", "stroke", "motion", "aspects"):
             if key not in resolved:
                 raise RenderError(f"主题 {resolved.get('id')} 合并后缺少 {key}")
         self.raw = resolved
@@ -278,6 +278,12 @@ class Theme:
 
     def min_size(self) -> int:
         return int(self.raw.get("typography", {}).get("minSizePx", 24))
+
+    def space(self, step: str) -> int:
+        table = self.raw["spacing"]
+        if step not in table:
+            raise RenderError(f"未知间距阶梯 {step}")
+        return int(table[step])
 
     def font(self, script: str, weight: int) -> FontFace:
         weight = int(weight)

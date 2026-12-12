@@ -45,13 +45,13 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
         t = 0 if count == 1 else index / (count - 1)
         point = _quad(p0, p1, p2, t)
         on = index == active
-        canvas.circle(point[0], point[1], canvas.px(14 if on else 10), theme.rgba("primary" if on else "surface"), outline=theme.rgb("primary" if on else "grid"), width=canvas.px(3))
+        canvas.circle(point[0], point[1], canvas.space("sm") if on else canvas.space("xs"), theme.rgba("primary" if on else "surface"), outline=theme.rgb("primary" if on else "grid"), width=canvas.px(3))
         icon = canvas.px(64 if on else 52)
-        canvas.draw_icon(phase["icon"], point[0] - icon / 2, point[1] - canvas.px(108) - icon / 2, icon, theme.rgb("primary" if on else "ink"))
-        label_y = point[1] + canvas.px(36)
+        canvas.draw_icon(phase["icon"], point[0] - icon / 2, point[1] - canvas.px(112) - icon / 2, icon, theme.rgb("primary" if on else "ink"))
+        label_y = point[1] + canvas.space("lg")
         if on:
             probe = canvas.draw_text(phase["label"], (point[0], label_y), role="subtitle", color=theme.rgb("onColor"), anchor="mt")
-            pad_x, pad_y = canvas.px(22), canvas.px(10)
+            pad_x, pad_y = canvas.space("md"), canvas.space("xs")
             canvas.pill((probe[0] - pad_x, probe[1] - pad_y, probe[2] + pad_x * 2, probe[3] + pad_y * 2), theme.rgba("primary"))
             canvas.draw_text(phase["label"], (point[0], label_y), role="subtitle", color=canvas.text_on(theme.rgb("primary")), anchor="mt")
         else:
@@ -60,7 +60,7 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     moon = smoothstep(max(0.0, night_at - 0.18), min(1.0, night_at + 0.02), travel)
     glow = theme.rgb("primary") if moon > 0.55 else theme.rgb("accent")
     canvas.glow_circle(body[0], body[1], canvas.px(48), glow, 0.55)
-    icon_size = canvas.px(84)
+    icon_size = canvas.px(80)
     if moon < 0.98:
         canvas.draw_icon("sun", body[0] - icon_size / 2, body[1] - icon_size / 2, icon_size, theme.rgb("accent"))
     if moon > 0.02:

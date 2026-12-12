@@ -7,7 +7,7 @@ import math
 from core.canvas import Canvas, View, lerp, lerp_rgb
 from core.errors import RenderError
 from core.theme import Theme
-from renderers.common import below_title, span
+from renderers.common import below_title, content_card, content_pair, span
 
 
 class Board:
@@ -108,10 +108,9 @@ def _shell(canvas, theme, params, progress, view: View) -> None:
 
 
 def _barrier(canvas, theme, params, progress, view: View) -> None:
-    gap = canvas.px(16)
-    top, bottom = view.split(2, "y", gap)
-    _bounce(canvas, theme, params, progress, canvas.card(top, theme).inset(canvas.px(18)))
-    _pass(canvas, theme, params, progress, canvas.card(bottom, theme).inset(canvas.px(18)))
+    top, bottom = content_pair(canvas, theme, view, 520)
+    _bounce(canvas, theme, params, progress, top)
+    _pass(canvas, theme, params, progress, bottom)
 
 
 def _bounce(canvas, theme, params, progress, view: View) -> None:
@@ -167,16 +166,13 @@ def _pass(canvas, theme, params, progress, view: View) -> None:
 
 
 def _structure(canvas, theme, params, progress, view: View) -> None:
-    gap = canvas.px(16)
-    left, right = view.split(2, "y", gap)
-    _intact(canvas, theme, params, progress, left)
-    _loose(canvas, theme, params, progress, right)
+    top, bottom = content_pair(canvas, theme, view, 480)
+    _intact(canvas, theme, params, progress, top)
+    _loose(canvas, theme, params, progress, bottom)
 
 
 def _intact(canvas, theme, params, progress, view: View) -> None:
-    canvas.card(view, theme)
-    inner = view.inset(canvas.px(12))
-    board = Board(canvas, inner, 480)
+    board = Board(canvas, view, 480)
     color = theme.rgb(params["intactColor"])
     for index, (sx, sy) in enumerate(((300, 180), (760, 210))):
         wob = 1 + 0.02 * math.sin(progress * 6 + index)
@@ -191,9 +187,7 @@ def _intact(canvas, theme, params, progress, view: View) -> None:
 
 
 def _loose(canvas, theme, params, progress, view: View) -> None:
-    canvas.card(view, theme)
-    inner = view.inset(canvas.px(12))
-    board = Board(canvas, inner, 480)
+    board = Board(canvas, view, 480)
     color = theme.rgb(params["looseColor"])
     seeds = ((180, 140, 90, 0.2), (420, 200, 110, 1.2), (700, 120, 80, 2.1), (860, 240, 100, 0.6), (300, 300, 70, 2.8), (620, 320, 95, 1.7))
     for x, y, radius, phase in seeds:
@@ -285,20 +279,16 @@ def _pills(board, y, left, right, left_role, right_role) -> None:
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:
     progress = 0 if duration <= 0 else elapsed / duration
     variant = params.get("variant")
-    if variant in {"barrier-crossing", "structure-compare"}:
-        view = below_title(canvas, theme, params.get("title") or "")
-    else:
-        view = below_title(canvas, theme, params.get("title") or "")
-        view = canvas.card(view, theme)
+    stage = below_title(canvas, theme, params.get("title") or "")
     if variant == "channel-transport":
-        _channel(canvas, theme, params, progress, view)
+        _channel(canvas, theme, params, progress, content_card(canvas, theme, stage, 1280))
     elif variant == "shell-assembly":
-        _shell(canvas, theme, params, progress, view)
+        _shell(canvas, theme, params, progress, content_card(canvas, theme, stage, 1280))
     elif variant == "barrier-crossing":
-        _barrier(canvas, theme, params, progress, view)
+        _barrier(canvas, theme, params, progress, stage)
     elif variant == "structure-compare":
-        _structure(canvas, theme, params, progress, view)
+        _structure(canvas, theme, params, progress, stage)
     elif variant == "micro-view":
-        _micro(canvas, theme, params, progress, view)
+        _micro(canvas, theme, params, progress, content_card(canvas, theme, stage, 1280))
     else:
         raise RenderError(f"未知机制变体 {variant}")

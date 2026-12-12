@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from core.canvas import Canvas, lerp
 from core.theme import Theme
-from renderers.common import content_view
+from renderers.common import below_title
 
 
 def _project(x, y, z, origin, scale):
@@ -22,7 +22,7 @@ def _slab(canvas, theme, origin, scale, y, z, length, depth, fill):
 
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:
     del duration
-    view = content_view(canvas, theme, params.get("title") or "通道排队", card=True)
+    stage = below_title(canvas, theme, params.get("title") or "通道排队")
     length, depth = 8.4, 1.7
     back = (0.2, 2.35)
     front = (2.45, 0.0)
@@ -35,6 +35,8 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     max_x = max(point[0] for point in samples) + 1.1
     min_y = min(point[1] for point in samples) - 1.6
     max_y = max(point[1] for point in samples) + 1.35
+    aspect = (max_x - min_x) / max(1e-6, max_y - min_y)
+    view = canvas.card(stage.fit(aspect), theme)
     scale = min(view.w / (max_x - min_x), view.h / (max_y - min_y))
     origin = (view.cx - (min_x + max_x) / 2 * scale, view.cy - (min_y + max_y) / 2 * scale)
     _slab(canvas, theme, origin, scale, back[0], back[1], length, depth, "neutralSoft")

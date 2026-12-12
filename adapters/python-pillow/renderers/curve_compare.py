@@ -81,8 +81,8 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     series = params["series"]
     hero = next((index for index, item in enumerate(series) if item["color"] == "primary"), len(series) - 1)
     legend(canvas, theme, view.x, view.y, [(item["color"], item["name"]) for item in series])
-    footer = canvas.role_block("body") + canvas.px(36)
-    plot = View(view.x + canvas.px(8), view.y + canvas.px(52), view.w - canvas.px(16), max(80, view.h - canvas.px(64) - footer))
+    footer = canvas.role_block("body") + canvas.space("lg")
+    plot = View(view.x + canvas.space("xs"), view.y + canvas.space("xl"), view.w - canvas.space("sm"), max(80, view.h - canvas.space("2xl") - footer))
     for frac, width in ((0.25, 2), (0.5, 2), (0.75, 2)):
         y = plot.bottom - plot.h * frac
         canvas.line((plot.x, y), (plot.right, y), theme.rgb("grid"), canvas.px(width))
@@ -109,14 +109,14 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
         canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(8))
         if reveal > 0.9 and item.get("peakLabel"):
             peak = min(range(len(ys)), key=lambda i: ys[i])
-            canvas.glow_circle(xs[peak], ys[peak], canvas.px(22), theme.rgb(item["color"]), 0.4)
-            canvas.circle(xs[peak], ys[peak], canvas.px(10), theme.rgba(item["color"]))
-            canvas.draw_text(item["peakLabel"], (xs[peak], ys[peak] - canvas.px(28)), role="label", color=theme.rgb(item["color"]), anchor="mb")
+            canvas.glow_circle(xs[peak], ys[peak], canvas.space("md"), theme.rgb(item["color"]), 0.4)
+            canvas.circle(xs[peak], ys[peak], canvas.space("xs"), theme.rgba(item["color"]))
+            canvas.draw_text(item["peakLabel"], (xs[peak], ys[peak] - canvas.space("lg")), role="label", color=theme.rgb(item["color"]), anchor="mb")
     if params.get("xLabel"):
-        canvas.draw_text(params["xLabel"], (plot.cx, view.bottom - canvas.px(4)), role="caption", color=theme.rgb("sub"), anchor="mb")
+        canvas.draw_text(params["xLabel"], (plot.cx, view.bottom - canvas.space("xs")), role="caption", color=theme.rgb("sub"), anchor="mb")
     if params.get("areaLabel") and progress > 0.62:
         label = params["areaLabel"]
-        tw = canvas.px(34) * max(2, len(label))
+        tw = canvas.space("lg") * max(2, len(label))
         pill_w = min(view.w * 0.72, tw + canvas.px(48))
         pill_h = canvas.px(56)
         x = view.cx - pill_w / 2
