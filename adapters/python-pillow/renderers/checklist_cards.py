@@ -5,12 +5,13 @@ from __future__ import annotations
 from core.canvas import Canvas, View
 from core.theme import Theme
 from renderers.common import below_title, centered_boxes, span
+from renderers.grid import BLOCK, STROKE
 
 
 def _card_metrics(canvas: Canvas) -> tuple[float, float, float, float, float]:
     line_gap = canvas.space("sm")
     stack = canvas.role_block("cardTitle") + line_gap + canvas.role_block("subtitle")
-    badge = canvas.px(112)
+    badge = canvas.px(BLOCK)
     pad_y = canvas.space("xl")
     height = max(badge, stack) + pad_y * 2
     return height, badge, pad_y, line_gap, stack
@@ -24,11 +25,11 @@ def _paint(canvas: Canvas, theme: Theme, card: View, step: dict, enter: float, c
         canvas.space("lg"),
         fill=theme.rgba("surface"),
         outline=theme.rgba("grid"),
-        width=max(canvas.px(2), 1),
+        width=max(canvas.px(STROKE), 1),
     )
     _height, badge, _pad_y, line_gap, stack = _card_metrics(canvas)
     badge = min(badge, box.h - canvas.space("md"))
-    mark = min(canvas.px(64), badge * 0.58)
+    mark = min(canvas.space("2xl"), badge * 0.58)
     pad_x = canvas.space("xl")
     cy = box.cy
     cx = box.x + pad_x + badge / 2

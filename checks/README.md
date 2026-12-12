@@ -22,6 +22,7 @@ python3 checks/run_all.py
 | 受控图标 | `viewBox`、线宽、端点、禁止脚本和外链；清单与 `svg/` 一一对应，且不少于 24 个 |
 | 标准样片 | `golden/` 的两张 WebP 拼版存在、是真实图像，且小于 256 KiB |
 | 参考适配器 | `adapters/python-pillow` 的核心、渲染器和命令行路径都在 |
+| 栅格字面量 | 用 AST（抽象语法树）扫描 `renderers/`，`px()` 的参数里不能出现数字字面量 |
 | 主题 | 结构、继承、合并后的色彩角色和时长档 |
 | 示例主题隔离 | `examples/themes` 不得与 `themes/` 重名或同 id；生产目录的加载函数不得再扫描示例目录 |
 | 组件与母题 | 参数锁，以及 `example.json` 覆盖每个变体 |

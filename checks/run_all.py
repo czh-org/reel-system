@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -107,6 +108,7 @@ FORBIDDEN_NAMES = {
 SVG_TAGS = {"svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "title", "desc"}
 IMPORT_ALLOW = {
     "__future__",
+    "ast",
     "json",
     "os",
     "re",
@@ -797,6 +799,28 @@ def note_type_scale(typography, label: str, notes: list[str]) -> None:
     note_type_monotonicity(roles, label, notes)
 
 
+def _expr_has_number(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return True
+    return any(_expr_has_number(child) for child in ast.iter_child_nodes(node))
+
+
+def px_numeric_literals(source: str) -> list[tuple[int, str]]:
+    """找出 px(<数字字面量>)。名字、spacing 阶梯和其他调用不算。"""
+    tree = ast.parse(source)
+    hits: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not node.args:
+            continue
+        func = node.func
+        is_px = (isinstance(func, ast.Attribute) and func.attr == "px") or (isinstance(func, ast.Name) and func.id == "px")
+        if not is_px or not _expr_has_number(node.args[0]):
+            continue
+        segment = ast.get_source_segment(source, node) or "px(...)"
+        hits.append((node.lineno, segment))
+    return hits
+
+
 def note_type_monotonicity(roles: dict, label: str, notes: list[str]) -> None:
     """hero > title > cardTitle > section > body > caption > micro，且等于规定字号。"""
     previous_name = None
@@ -1167,6 +1191,21 @@ def main() -> int:
             if not (adapter_root / "renderers" / name).is_file():
                 adapter_notes.append(f"缺少渲染器 {name}")
     results.append(section("参考适配器", adapter_notes, "python-pillow 的核心路径齐全"))
+
+    grid_notes: list[str] = []
+    renderer_dir = ROOT / "adapters" / "python-pillow" / "renderers"
+    renderer_files = sorted(renderer_dir.glob("*.py")) if renderer_dir.is_dir() else []
+    if not renderer_files:
+        grid_notes.append("缺少 adapters/python-pillow/renderers")
+    for path in renderer_files:
+        try:
+            hits = px_numeric_literals(read_text(path))
+        except (SyntaxError, UnicodeError, ValueError) as exc:
+            grid_notes.append(f"{rel(path)} 无法按语法树检查：{exc}")
+            continue
+        for lineno, segment in hits:
+            grid_notes.append(f"{rel(path)}:{lineno} 的 px() 使用了数字字面量：{segment}")
+    results.append(section("栅格字面量", grid_notes, f"{len(renderer_files)} 个渲染器没有 px() 数字字面量"))
 
     theme_notes: list[str] = []
     themes: dict[str, dict] = {}

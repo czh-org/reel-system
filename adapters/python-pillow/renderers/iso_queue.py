@@ -5,6 +5,7 @@ from __future__ import annotations
 from core.canvas import Canvas, lerp
 from core.theme import Theme
 from renderers.common import below_title
+from renderers.grid import STROKE, STROKE_BOLD
 
 
 def _project(x, y, z, origin, scale):
@@ -17,7 +18,7 @@ def _slab(canvas, theme, origin, scale, y, z, length, depth, fill):
     corners = [(0, y, z), (length, y, z), (length, y + depth, z), (0, y + depth, z)]
     points = [_project(*corner, origin, scale) for corner in corners]
     canvas.polygon(points, theme.rgba(fill))
-    canvas.polyline([*points, points[0]], theme.rgb("ink"), max(canvas.px(3), scale * 0.04))
+    canvas.polyline([*points, points[0]], theme.rgb("ink"), max(canvas.px(STROKE), scale * 0.04))
 
 
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:
@@ -51,7 +52,7 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     for side in (0.2, depth - 0.2):
         foot = _project(gate_x, front[0] + side, front[1], origin, scale)
         head = _project(gate_x, front[0] + side, front[1] + 1.15, origin, scale)
-        canvas.line(foot, head, theme.rgb("primary"), canvas.px(6))
+        canvas.line(foot, head, theme.rgb("primary"), canvas.px(STROKE_BOLD))
     stream = int(params["streamCount"])
     for index in range(stream):
         phase = (elapsed * 0.45 + index / max(stream, 1)) % 1
