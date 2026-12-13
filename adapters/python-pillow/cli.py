@@ -8,8 +8,6 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from core.compliance import Auditor, load_packs
 from core.engine import render_frame, render_scene, render_scene_file, synthetic_scene
 from core.errors import RenderError

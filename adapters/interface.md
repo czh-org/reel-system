@@ -48,7 +48,7 @@
 
 ```json
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "mode": "broll",
   "aspect": "9:16",
   "fps": 30,

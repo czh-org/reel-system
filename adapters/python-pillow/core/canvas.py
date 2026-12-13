@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .errors import RenderError
 from .io import load_json, repo_root
+from .kit import contains_emoji
 from .svgdraw import rasterize_svg
 from .theme import Theme
 
@@ -68,14 +69,6 @@ def easing(name: str, t: float) -> float:
     return 3 * u * u * guess * y1 + 3 * u * guess * guess * y2 + guess**3
 
 
-def contains_emoji(text: str) -> bool:
-    for char in text:
-        code = ord(char)
-        if code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0E, 0xFE0F, 0x200D):
-            return True
-    return False
-
-
 def _is_cjk(char: str) -> bool:
     code = ord(char)
     return (
@@ -87,6 +80,31 @@ def _is_cjk(char: str) -> bool:
         or 0x3040 <= code <= 0x30FF
         or 0xAC00 <= code <= 0xD7AF
     )
+
+
+def wrap_tokens(text: str) -> list[str]:
+    """按汉字、西文单词和空白切开，供换行使用。汉字可以在字与字之间断开。"""
+    tokens: list[str] = []
+    word = ""
+    for char in text:
+        if _is_cjk(char):
+            if word:
+                tokens.append(word)
+                word = ""
+            tokens.append(char)
+        elif char.isspace():
+            if word:
+                tokens.append(word)
+                word = ""
+            if tokens and tokens[-1].isspace():
+                tokens[-1] += char
+            else:
+                tokens.append(char)
+        else:
+            word += char
+    if word:
+        tokens.append(word)
+    return tokens
 
 
 def split_runs(text: str) -> list[tuple[str, str]]:
@@ -104,6 +122,15 @@ def split_runs(text: str) -> list[tuple[str, str]]:
     if buffer:
         runs.append((buffer, script))
     return runs
+
+
+def _rgba(color):
+    """三通道补成不透明。None 保持不画。"""
+    if color is None:
+        return None
+    if len(color) == 4:
+        return color
+    return (*color, 255)
 
 
 def _even(value: float) -> int:
@@ -214,7 +241,8 @@ class Canvas:
         self.icons = icons or IconLibrary(repo_root())
         self.safe = frame["safe"]
         self.image = Image.new("RGBA", (self.w * self.ss, self.h * self.ss), (0, 0, 0, 0))
-        self.draw = ImageDraw.Draw(self.image)
+        # 显式 RGBA。半透明色要再合成到现有像素上，不能只把 alpha 写进新像素。
+        self.draw = ImageDraw.Draw(self.image, "RGBA")
         self._fonts: dict[tuple, ImageFont.FreeTypeFont] = {}
 
     def px(self, design: float) -> float:
@@ -253,31 +281,103 @@ class Canvas:
 
     def rect(self, box, fill) -> None:
         x, y, w, h = box
-        self.draw.rectangle((x * self.ss, y * self.ss, (x + w) * self.ss, (y + h) * self.ss), fill=fill)
+        x0, y0, x1, y1 = x * self.ss, y * self.ss, (x + w) * self.ss, (y + h) * self.ss
+
+        def paint(draw, ox, oy):
+            draw.rectangle((x0 - ox, y0 - oy, x1 - ox, y1 - oy), fill=_rgba(fill))
+
+        self._blend((x0, y0, x1, y1), paint)
 
     def round_rect(self, box, radius: float, fill=None, outline=None, width: float = 1) -> None:
         x, y, w, h = box
         radius = max(0, min(radius, w / 2, h / 2))
-        self.draw.rounded_rectangle(
-            (x * self.ss, y * self.ss, (x + w) * self.ss, (y + h) * self.ss),
-            radius=radius * self.ss,
-            fill=fill,
-            outline=outline,
-            width=max(1, int(round(width * self.ss))) if outline else 1,
-        )
+        stroke = max(1, int(round(width * self.ss))) if outline else 0
+        x0, y0, x1, y1 = x * self.ss, y * self.ss, (x + w) * self.ss, (y + h) * self.ss
+
+        def paint(draw, ox, oy):
+            draw.rounded_rectangle(
+                (x0 - ox, y0 - oy, x1 - ox, y1 - oy),
+                radius=radius * self.ss,
+                fill=_rgba(fill),
+                outline=_rgba(outline),
+                width=stroke or 1,
+            )
+
+        self._blend((x0, y0, x1, y1), paint, pad=stroke + 2)
 
     def card(self, view: View, theme: Theme | None = None) -> View:
-        """圆角卡片，带一层很轻的投影。返回扣掉内边距之后的区域。"""
+        """圆角卡片。细描边，没有偏移色条。返回扣掉内边距之后的区域。"""
         theme = theme or self.theme
-        radius = self.px(36)
-        shift = self.px(10)
-        self.round_rect((view.x, view.y + shift, view.w, view.h), radius, fill=theme.rgba("ink", 0.08))
-        self.round_rect(view.box, radius, fill=theme.rgba("surface"), outline=theme.rgba("grid"), width=max(self.px(2), 1.5))
+        self.round_rect(
+            view.box,
+            self.px(36),
+            fill=theme.rgba("surface"),
+            outline=theme.rgba("grid"),
+            width=max(self.px(1.5), 1.0),
+        )
         return view.inset(self.space("lg"))
 
     def pill(self, box, fill, outline=None, width: float = 1) -> None:
         """胶囊。圆角等于高度的一半。"""
         self.round_rect(box, box[3] / 2, fill=fill, outline=outline, width=width)
+
+    def draw_pill_label(
+        self,
+        text: str,
+        pos: tuple[float, float],
+        *,
+        role: str = "label",
+        fill,
+        text_color: tuple[int, int, int] | None = None,
+        anchor: str = "mm",
+        pad_x: float | None = None,
+        pad_y: float | None = None,
+        outline=None,
+        width: float = 1.0,
+        max_width: float | None = None,
+    ) -> tuple[float, float, float, float]:
+        """按真实字形宽度画一枚胶囊，文字只画一次并光学居中。"""
+        if not text:
+            return (pos[0], pos[1], 0, 0)
+        if contains_emoji(text):
+            raise RenderError(f"镜头 {self.shot_id} 的文字含有表情符号，不能画到画面上")
+        spec = self.theme.role(role)
+        size = max(self.px(self.theme.min_size()), self.px(spec["size"]))
+        weight = int(spec["weight"])
+        if pad_x is None:
+            pad_x = max(self.space("lg"), size * 0.85)
+        if pad_y is None:
+            pad_y = max(self.space("sm"), size * 0.42)
+        lines = self._wrap_lines(text, size, weight, max_width)
+        if lines is None:
+            limit = "未限制" if max_width is None else f"{max_width:.1f}"
+            raise RenderError(
+                f"镜头 {self.shot_id} 的文字在最小字号 {self.theme.min_size()}px 下仍超出可用宽度 {limit}：{text}"
+            )
+        layouts = [self._layout_line(line, size, weight) for line in lines]
+        text_w = max(item[0] for item in layouts) / self.ss
+        text_h = sum(item[1] + item[2] for item in layouts) / self.ss
+        pill_w = text_w + 2 * pad_x
+        pill_h = text_h + 2 * pad_y
+        x, y = pos
+        if anchor[0] == "m":
+            x -= pill_w / 2
+        elif anchor[0] == "r":
+            x -= pill_w
+        if len(anchor) > 1 and anchor[1] == "m":
+            y -= pill_h / 2
+        elif len(anchor) > 1 and anchor[1] == "b":
+            y -= pill_h
+        self.pill((x, y, pill_w, pill_h), fill, outline=outline, width=width)
+        self.draw_text(
+            text,
+            (x + pill_w / 2, y + pill_h / 2),
+            role=role,
+            color=text_color or self.text_on(tuple(fill[:3])),
+            anchor="mm",
+            max_width=max_width,
+        )
+        return (x, y, pill_w, pill_h)
 
     def text_on(self, color: tuple[int, int, int]) -> tuple[int, int, int]:
         """浅色底用深字，深色底用浅字，避免胶囊上的字糊掉。"""
@@ -299,8 +399,14 @@ class Canvas:
         self.circle(cx - radius * 0.28, cy - radius * 0.3, radius * 0.28, (*highlight, 220))
 
     def circle(self, cx, cy, radius, fill=None, outline=None, width: float = 1) -> None:
-        box = ((cx - radius) * self.ss, (cy - radius) * self.ss, (cx + radius) * self.ss, (cy + radius) * self.ss)
-        self.draw.ellipse(box, fill=fill, outline=outline, width=max(1, int(round(width * self.ss))) if outline else 1)
+        stroke = max(1, int(round(width * self.ss))) if outline else 0
+        x0, y0 = (cx - radius) * self.ss, (cy - radius) * self.ss
+        x1, y1 = (cx + radius) * self.ss, (cy + radius) * self.ss
+
+        def paint(draw, ox, oy):
+            draw.ellipse((x0 - ox, y0 - oy, x1 - ox, y1 - oy), fill=_rgba(fill), outline=_rgba(outline), width=stroke or 1)
+
+        self._blend((x0, y0, x1, y1), paint, pad=stroke + 2)
 
     def glow_circle(self, cx, cy, radius, color: tuple[int, int, int], alpha: float = 0.4) -> None:
         """光晕圆。在小图上模糊后再贴回，避免整帧模糊。"""
@@ -308,7 +414,7 @@ class Canvas:
         span = radius + pad
         size = max(4, int(round(span * 2 * self.ss)))
         overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
+        draw = ImageDraw.Draw(overlay, "RGBA")
         inset = pad * self.ss
         rad = radius * self.ss
         draw.ellipse((inset, inset, inset + 2 * rad, inset + 2 * rad), fill=(*color, int(alpha * 255)))
@@ -320,11 +426,18 @@ class Canvas:
             return
         pts = [(point[0] * self.ss, point[1] * self.ss) for point in points]
         stroke = max(1, int(round(width * self.ss)))
-        fill = color if len(color) == 4 else (*color, 255)
-        self.draw.line(pts, fill=fill, width=stroke, joint="curve")
-        radius = stroke / 2
-        for px, py in (pts[0], pts[-1]):
-            self.draw.ellipse((px - radius, py - radius, px + radius, py + radius), fill=fill)
+        fill = _rgba(color)
+        xs = [point[0] for point in pts]
+        ys = [point[1] for point in pts]
+
+        def paint(draw, ox, oy):
+            shifted = [(point[0] - ox, point[1] - oy) for point in pts]
+            draw.line(shifted, fill=fill, width=stroke, joint="curve")
+            radius = stroke / 2
+            for px, py in (shifted[0], shifted[-1]):
+                draw.ellipse((px - radius, py - radius, px + radius, py + radius), fill=fill)
+
+        self._blend((min(xs), min(ys), max(xs), max(ys)), paint, pad=stroke + 2)
 
     def line(self, start, end, color, width: float) -> None:
         self.polyline((start, end), color, width)
@@ -343,7 +456,15 @@ class Canvas:
     def polygon(self, points, fill) -> None:
         if len(points) < 3:
             return
-        self.draw.polygon([(point[0] * self.ss, point[1] * self.ss) for point in points], fill=fill)
+        pts = [(point[0] * self.ss, point[1] * self.ss) for point in points]
+        xs = [point[0] for point in pts]
+        ys = [point[1] for point in pts]
+        color = _rgba(fill)
+
+        def paint(draw, ox, oy):
+            draw.polygon([(point[0] - ox, point[1] - oy) for point in pts], fill=color)
+
+        self._blend((min(xs), min(ys), max(xs), max(ys)), paint, pad=2)
 
     def hatch(self, box, color, spacing: float | None = None, width: float | None = None) -> None:
         """矩形内的斜纹。"""
@@ -352,7 +473,7 @@ class Canvas:
         width = width or self.px(1.5)
         dw, dh = max(1, int(round(w * self.ss))), max(1, int(round(h * self.ss)))
         overlay = Image.new("RGBA", (dw, dh), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
+        draw = ImageDraw.Draw(overlay, "RGBA")
         fill = color if len(color) == 4 else (*color, 180)
         step = max(2.0, spacing * self.ss)
         stroke = max(1, int(round(width * self.ss)))
@@ -420,18 +541,33 @@ class Canvas:
         if self.auditor is not None:
             self.auditor.observe(self.shot_id, text, role=role)
         spec = self.theme.role(role)
-        size = max(self.px(self.theme.min_size()), self.px(spec["size"]))
+        floor = self.px(self.theme.min_size())
+        size = max(floor, self.px(spec["size"]))
         weight = int(spec["weight"])
-        runs = split_runs(text)
-        fonts = [self._font(script, weight, size) for _, script in runs]
-        widths, ascent, descent = self._measure(runs, fonts)
-        if max_width and sum(widths) / self.ss > max_width:
-            scale = max(0.72, max_width / (sum(widths) / self.ss))
-            size *= scale
-            fonts = [self._font(script, weight, size) for _, script in runs]
-            widths, ascent, descent = self._measure(runs, fonts)
-        total_w = sum(widths) / self.ss
-        total_h = (ascent + descent) / self.ss
+        lines = self._wrap_lines(text, size, weight, max_width)
+        if lines is None and size > floor + 0.01:
+            best = None
+            lo, hi = floor, size
+            for _ in range(16):
+                mid = (lo + hi) / 2
+                attempt = self._wrap_lines(text, mid, weight, max_width)
+                if attempt is not None:
+                    best = (mid, attempt)
+                    lo = mid
+                else:
+                    hi = mid
+                if hi - lo < 0.25:
+                    break
+            if best is not None:
+                size, lines = best
+        if lines is None:
+            limit = "未限制" if max_width is None else f"{max_width:.1f}"
+            raise RenderError(
+                f"镜头 {self.shot_id} 的文字在最小字号 {self.theme.min_size()}px 下仍超出可用宽度 {limit}：{text}"
+            )
+        layouts = [self._layout_line(line, size, weight) for line in lines]
+        total_w = max(item[0] for item in layouts) / self.ss
+        total_h = sum(item[1] + item[2] for item in layouts) / self.ss
         x, y = xy
         if anchor[0] == "m":
             x -= total_w / 2
@@ -441,12 +577,34 @@ class Canvas:
             y -= total_h / 2
         elif len(anchor) > 1 and anchor[1] == "b":
             y -= total_h
-        cursor = x * self.ss
-        baseline = (y * self.ss) + ascent
         fill = (*(color or self.theme.rgb("ink")), 255)
-        for (run, _), font, width in zip(runs, fonts, widths):
-            self.draw.text((cursor, baseline), run, font=font, fill=fill, anchor="ls")
-            cursor += width
+        cursor_y = y * self.ss
+        ops = []
+        min_x = min_y = 1e9
+        max_x = max_y = -1e9
+        for line_w, ascent, descent, pieces in layouts:
+            if anchor[0] == "m":
+                cursor = (xy[0] - line_w / self.ss / 2) * self.ss
+            elif anchor[0] == "r":
+                cursor = (xy[0] - line_w / self.ss) * self.ss
+            else:
+                cursor = xy[0] * self.ss
+            baseline = cursor_y + ascent
+            min_y = min(min_y, cursor_y)
+            max_y = max(max_y, cursor_y + ascent + descent)
+            for (run, _), font, width in pieces:
+                ops.append((cursor, baseline, run, font))
+                min_x = min(min_x, cursor)
+                max_x = max(max_x, cursor + width)
+                cursor += width
+            cursor_y += ascent + descent
+
+        if ops:
+            def paint(draw, ox, oy):
+                for cursor, baseline, run, font in ops:
+                    draw.text((cursor - ox, baseline - oy), run, font=font, fill=fill, anchor="ls")
+
+            self._blend((min_x, min_y, max_x, max_y), paint, pad=4)
         return (x, y, total_w, total_h)
 
     def draw_glyph_center(self, text: str, cx: float, cy: float, diameter: float, color: tuple[int, int, int], weight: int = 700) -> None:
@@ -482,8 +640,12 @@ class Canvas:
         shift_x = cx * self.ss - right / 2
         shift_y = cy * self.ss - (top + bottom) / 2
         fill = (*color, 255)
-        for run, font, offset, _box in pieces:
-            self.draw.text((shift_x + offset, shift_y), run, font=font, fill=fill, anchor="ls")
+
+        def paint(draw, ox, oy):
+            for run, font, offset, _box in pieces:
+                draw.text((shift_x + offset - ox, shift_y - oy), run, font=font, fill=fill, anchor="ls")
+
+        self._blend((shift_x, shift_y + top, shift_x + right, shift_y + bottom), paint, pad=4)
 
     def _ink_extent(self, runs, fonts) -> tuple[float, float]:
         width = 0.0
@@ -503,6 +665,55 @@ class Canvas:
         if self.transparent:
             return out
         return out.convert("RGB")
+
+    def _text_width(self, text: str, size: float, weight: int) -> float:
+        width, _ascent, _descent, _pieces = self._layout_line(text, size, weight)
+        return width / self.ss
+
+    def _wrap_lines(self, text: str, size: float, weight: int, max_width: float | None) -> list[str] | None:
+        """在当前字号下换行。某个不可拆片段仍然超宽时返回 None，交给调用方决定是否收到最小字号。"""
+        if max_width is None:
+            return [text]
+        if max_width <= 0:
+            return None
+        if self._text_width(text, size, weight) <= max_width + 0.01:
+            return [text]
+        lines: list[str] = []
+        current = ""
+        for token in wrap_tokens(text):
+            if token.isspace():
+                if not current:
+                    continue
+                trial = current + token
+                if self._text_width(trial, size, weight) <= max_width + 0.01:
+                    current = trial
+                else:
+                    lines.append(current.rstrip())
+                    current = ""
+                continue
+            trial = current + token
+            if self._text_width(trial, size, weight) <= max_width + 0.01:
+                current = trial
+                continue
+            if current.strip():
+                lines.append(current.rstrip())
+                current = token
+            else:
+                current = token
+            if self._text_width(current, size, weight) > max_width + 0.01:
+                return None
+        if current.strip():
+            lines.append(current.rstrip())
+        return lines or None
+
+    def _layout_line(self, text: str, size: float, weight: int):
+        runs = split_runs(text)
+        if not runs:
+            return 0.0, 1, 0, []
+        fonts = [self._font(script, weight, size) for _, script in runs]
+        widths, ascent, descent = self._measure(runs, fonts)
+        pieces = list(zip(runs, fonts, widths))
+        return sum(widths), ascent, descent, pieces
 
     def _measure(self, runs, fonts):
         widths = []
@@ -533,6 +744,18 @@ class Canvas:
                 pass
         self._fonts[key] = font
         return font
+
+    def _blend(self, box, paint, pad: float = 2) -> None:
+        """在透明层上画，再按 alpha 叠回。ImageDraw 直接写入会丢掉半透明，导出 RGB 后变成实色。"""
+        x0 = max(0, int(math.floor(min(box[0], box[2]) - pad)))
+        y0 = max(0, int(math.floor(min(box[1], box[3]) - pad)))
+        x1 = min(self.image.width, int(math.ceil(max(box[0], box[2]) + pad)) + 1)
+        y1 = min(self.image.height, int(math.ceil(max(box[1], box[3]) + pad)) + 1)
+        if x1 <= x0 or y1 <= y0:
+            return
+        overlay = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        paint(ImageDraw.Draw(overlay, "RGBA"), x0, y0)
+        self.image.alpha_composite(overlay, (x0, y0))
 
     def _paste(self, overlay: Image.Image, dx: float, dy: float) -> None:
         dx_i, dy_i = int(round(dx)), int(round(dy))

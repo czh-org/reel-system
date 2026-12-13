@@ -34,13 +34,16 @@
   "typography": {
     "minSizePx": 24,
     "roles": {
+      "hero": { "weight": 800, "size": 120, "lineHeight": 1.05, "family": "latin" },
       "heroNum": { "weight": 800, "size": 104, "lineHeight": 1.05, "family": "latin" },
-      "title": { "weight": 700, "size": 64, "lineHeight": 1.15 },
-      "cardTitle": { "weight": 700, "size": 68, "lineHeight": 1.15 },
-      "subtitle": { "weight": 600, "size": 38, "lineHeight": 1.25 },
-      "label": { "weight": 600, "size": 34, "lineHeight": 1.25 },
-      "body": { "weight": 500, "size": 32, "lineHeight": 1.4 },
-      "caption": { "weight": 500, "size": 24, "lineHeight": 1.35 },
+      "title": { "weight": 700, "size": 68, "lineHeight": 1.15 },
+      "cardTitle": { "weight": 700, "size": 56, "lineHeight": 1.15 },
+      "section": { "weight": 600, "size": 48, "lineHeight": 1.25 },
+      "subtitle": { "weight": 600, "size": 46, "lineHeight": 1.25 },
+      "label": { "weight": 600, "size": 44, "lineHeight": 1.25 },
+      "body": { "weight": 500, "size": 42, "lineHeight": 1.4 },
+      "caption": { "weight": 500, "size": 30, "lineHeight": 1.35 },
+      "micro": { "weight": 500, "size": 24, "lineHeight": 1.35 },
       "numeral": { "weight": 800, "size": 96, "lineHeight": 1.05, "family": "latin" }
     }
   },

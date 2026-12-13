@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import ast
+import importlib.util
 import json
 import os
 import re
@@ -18,6 +20,22 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_kit():
+    path = ROOT / "adapters" / "python-pillow" / "core" / "kit.py"
+    spec = importlib.util.spec_from_file_location("reel_shared_kit", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("无法加载共享校验工具")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_KIT = _load_kit()
+contains_emoji = _KIT.contains_emoji
+deep_merge = _KIT.deep_merge
+seen_duplicate = _KIT.seen_duplicate
 SIZE_LIMIT = 256 * 1024
 TIER_SECONDS = {"short": 3, "standard": 6, "long": 10}
 COLOR_ROLES = (
@@ -107,6 +125,8 @@ FORBIDDEN_NAMES = {
 SVG_TAGS = {"svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "title", "desc"}
 IMPORT_ALLOW = {
     "__future__",
+    "ast",
+    "importlib",
     "json",
     "os",
     "re",
@@ -314,14 +334,6 @@ def walk_schema_keywords(node, path, root, notes: list[str]) -> None:
                     notes.append(f"{path} 断掉的 $ref：{value}")
 
 
-def contains_emoji(text: str) -> bool:
-    for char in text:
-        code = ord(char)
-        if code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0E, 0xFE0F, 0x200D):
-            return True
-    return False
-
-
 def path_leak_patterns() -> list[tuple[str, re.Pattern[str]]]:
     """片段拼接。本函数整段不参与扫描，避免定义误伤自己。"""
     folded = [
@@ -437,17 +449,6 @@ def heading_slugs(text: str) -> list[str]:
     return slugs
 
 
-def deep_merge(base, child):
-    if isinstance(base, dict) and isinstance(child, dict):
-        merged = dict(base)
-        for key, value in child.items():
-            if key == "extends":
-                continue
-            merged[key] = deep_merge(merged[key], value) if key in merged else value
-        return merged
-    return child
-
-
 def check_range(value, spec, path, notes: list[str]) -> None:
     if "minimum" in spec and value < spec["minimum"]:
         notes.append(f"{path} 小于 {spec['minimum']}")
@@ -507,11 +508,8 @@ def check_value(value, spec: dict, icon_ids: set[str], path: str, notes: list[st
             item_path = f"{path}[{index}]"
             check_value(item, item_spec, icon_ids, item_path, notes)
             field = spec.get("uniqueField")
-            if field and isinstance(item, dict):
-                marker = item.get(field)
-                if marker in seen:
-                    notes.append(f"{item_path}.{field} 重复")
-                seen.append(marker)
+            if field and isinstance(item, dict) and seen_duplicate(seen, item.get(field)):
+                notes.append(f"{item_path}.{field} 重复")
     elif kind == "object":
         if not isinstance(value, dict):
             notes.append(f"{path} 必须是对象")
@@ -729,13 +727,27 @@ def check_svg(path: Path, notes: list[str]) -> None:
 
 
 TYPE_BANDS = {
+    "hero": (120, 120, {800}),
     "heroNum": (88, 112, {700, 800}),
-    "title": (56, 68, {700}),
-    "cardTitle": (64, 72, {700}),
-    "subtitle": (34, 42, {600}),
-    "body": (28, 34, {500}),
-    "caption": (24, 26, {400, 500}),
+    "title": (68, 68, {700}),
+    "cardTitle": (56, 56, {700}),
+    "section": (48, 48, {600}),
+    "subtitle": (46, 46, {600}),
+    "label": (44, 44, {600}),
+    "body": (42, 42, {500}),
+    "caption": (30, 30, {500}),
+    "micro": (24, 24, {500}),
 }
+# 阅读层级。相邻两档必须严格变小，不能相等。
+TYPE_LADDER = (
+    ("hero", 120),
+    ("title", 68),
+    ("cardTitle", 56),
+    ("section", 48),
+    ("body", 42),
+    ("caption", 30),
+    ("micro", 24),
+)
 SPACING_LADDER = {"unit": 8, "xs": 8, "sm": 16, "md": 24, "lg": 32, "xl": 48, "2xl": 64}
 WEIGHT_NAMES = {"400": "Regular", "500": "Medium", "600": "Semibold", "700": "Bold", "800": "Heavy"}
 CJK_FONT_FILES = {
@@ -770,16 +782,78 @@ def note_type_scale(typography, label: str, notes: list[str]) -> None:
             notes.append(f"{label} 的 {name} 字号不在 {low}–{high}，且不得小于 {minimum}")
         if weight not in weights:
             notes.append(f"{label} 的 {name} 字重不在规定档位")
-    for name in ("label", "numeral"):
-        role = roles.get(name)
-        if not isinstance(role, dict) or not isinstance(role.get("size"), int) or role["size"] < minimum:
-            notes.append(f"{label} 的 {name} 小于最小字号")
     numeral = roles.get("numeral")
-    if isinstance(numeral, dict) and numeral.get("weight") not in {700, 800}:
+    if not isinstance(numeral, dict) or not isinstance(numeral.get("size"), int) or numeral["size"] < minimum:
+        notes.append(f"{label} 的 numeral 小于最小字号")
+    elif numeral.get("weight") not in {700, 800}:
         notes.append(f"{label} 的 numeral 必须用 700 或 800")
+    elif not (roles.get("heroNum", {}).get("size", 0) > numeral["size"] > roles.get("title", {}).get("size", 0)):
+        notes.append(f"{label} 的 numeral 必须落在 heroNum 与 title 之间")
     card_title = roles.get("cardTitle")
     if isinstance(card_title, dict) and abs(float(card_title.get("lineHeight", 0)) - 1.15) > 0.001:
         notes.append(f"{label} 的 cardTitle 行高必须是 1.15")
+    note_type_monotonicity(roles, label, notes)
+
+
+def _expr_has_number(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return True
+    return any(_expr_has_number(child) for child in ast.iter_child_nodes(node))
+
+
+def registry_component_ids(source: str) -> list[str] | None:
+    """读出 renderers/__init__.py 里 REGISTRY 的组件 id。解析失败时返回 None。"""
+    tree = ast.parse(source)
+    for node in tree.body:
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        value = node.value if isinstance(node, ast.Assign) else None
+        if not any(isinstance(target, ast.Name) and target.id == "REGISTRY" for target in targets):
+            continue
+        if not isinstance(value, ast.Dict):
+            return None
+        keys: list[str] = []
+        for key in value.keys:
+            if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
+                return None
+            keys.append(key.value)
+        return keys
+    return None
+
+
+def px_numeric_literals(source: str) -> list[tuple[int, str]]:
+    """找出 px(<数字字面量>)。名字、spacing 阶梯和其他调用不算。"""
+    tree = ast.parse(source)
+    hits: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not node.args:
+            continue
+        func = node.func
+        is_px = (isinstance(func, ast.Attribute) and func.attr == "px") or (isinstance(func, ast.Name) and func.id == "px")
+        if not is_px or not _expr_has_number(node.args[0]):
+            continue
+        segment = ast.get_source_segment(source, node) or "px(...)"
+        hits.append((node.lineno, segment))
+    return hits
+
+
+def note_type_monotonicity(roles: dict, label: str, notes: list[str]) -> None:
+    """hero > title > cardTitle > section > body > caption > micro，且等于规定字号。"""
+    previous_name = None
+    previous_size = None
+    for name, expected in TYPE_LADDER:
+        role = roles.get(name)
+        size = role.get("size") if isinstance(role, dict) else None
+        if not isinstance(size, int):
+            notes.append(f"{label} 缺少文字层级 {name}")
+            previous_name = None
+            previous_size = None
+            continue
+        if size != expected:
+            notes.append(f"{label} 的 {name} 应为 {expected}px，实际是 {size}px")
+        if previous_size is not None and size >= previous_size:
+            notes.append(f"{label} 的字号倒挂：{previous_name} {previous_size}px 必须大于 {name} {size}px")
+        previous_name = name
+        previous_size = size
 
 
 def note_spacing(block, label: str, notes: list[str]) -> None:
@@ -1133,6 +1207,21 @@ def main() -> int:
                 adapter_notes.append(f"缺少渲染器 {name}")
     results.append(section("参考适配器", adapter_notes, "python-pillow 的核心路径齐全"))
 
+    grid_notes: list[str] = []
+    renderer_dir = ROOT / "adapters" / "python-pillow" / "renderers"
+    renderer_files = sorted(renderer_dir.glob("*.py")) if renderer_dir.is_dir() else []
+    if not renderer_files:
+        grid_notes.append("缺少 adapters/python-pillow/renderers")
+    for path in renderer_files:
+        try:
+            hits = px_numeric_literals(read_text(path))
+        except (SyntaxError, UnicodeError, ValueError) as exc:
+            grid_notes.append(f"{rel(path)} 无法按语法树检查：{exc}")
+            continue
+        for lineno, segment in hits:
+            grid_notes.append(f"{rel(path)}:{lineno} 的 px() 使用了数字字面量：{segment}")
+    results.append(section("栅格字面量", grid_notes, f"{len(renderer_files)} 个渲染器没有 px() 数字字面量"))
+
     theme_notes: list[str] = []
     themes: dict[str, dict] = {}
     theme_paths: dict[str, str] = {}
@@ -1338,6 +1427,41 @@ def main() -> int:
     if components.get("circadian-arc", {}).get("kind") != "motif":
         component_notes.append("circadian-arc 必须是母题")
     results.append(section("组件与母题", component_notes, f"{len(components)} 个组件定义通过参数锁"))
+
+    registry_notes: list[str] = []
+    registry_path = ROOT / "adapters" / "python-pillow" / "renderers" / "__init__.py"
+    component_dirs = {path.parent.name for path in (ROOT / "components").rglob("schema.json")}
+    schema_ids = set(components)
+    registered: list[str] | None = None
+    if not registry_path.is_file():
+        registry_notes.append("缺少 renderers/__init__.py，无法核对 REGISTRY")
+    else:
+        try:
+            registered = registry_component_ids(read_text(registry_path))
+        except (SyntaxError, UnicodeError, ValueError) as exc:
+            registry_notes.append(f"{rel(registry_path)} 无法解析：{exc}")
+        if registered is None:
+            registry_notes.append(f"{rel(registry_path)} 的 REGISTRY 必须是字符串键的字典")
+        else:
+            if len(registered) != len(set(registered)):
+                registry_notes.append("REGISTRY 有重复的组件 id")
+            registered_ids = set(registered)
+            missing = sorted(component_dirs - registered_ids)
+            extra = sorted(registered_ids - component_dirs)
+            if missing:
+                registry_notes.append("REGISTRY 缺少组件目录：" + ", ".join(missing))
+            if extra:
+                registry_notes.append("REGISTRY 多出未建目录的组件：" + ", ".join(extra))
+            schema_gap = sorted(schema_ids.symmetric_difference(registered_ids))
+            if schema_gap:
+                registry_notes.append("REGISTRY 与组件 Schema 的 id 不一致：" + ", ".join(schema_gap))
+    results.append(
+        section(
+            "组件登记",
+            registry_notes,
+            f"REGISTRY 与 {len(component_dirs)} 个组件目录、Schema 一一对应",
+        )
+    )
 
     compliance_notes: list[str] = []
     packs: dict[str, dict] = {}

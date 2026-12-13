@@ -7,6 +7,7 @@ import numpy as np
 from core.canvas import Canvas, View
 from core.theme import Theme
 from renderers.common import content_view, legend, span
+from renderers.grid import STROKE, STROKE_BOLD
 
 
 def _monotone(xs: np.ndarray, ys: np.ndarray, samples: int = 80):
@@ -83,10 +84,10 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     legend(canvas, theme, view.x, view.y, [(item["color"], item["name"]) for item in series])
     footer = canvas.role_block("body") + canvas.space("lg")
     plot = View(view.x + canvas.space("xs"), view.y + canvas.space("xl"), view.w - canvas.space("sm"), max(80, view.h - canvas.space("2xl") - footer))
-    for frac, width in ((0.25, 2), (0.5, 2), (0.75, 2)):
+    for frac in (0.25, 0.5, 0.75):
         y = plot.bottom - plot.h * frac
-        canvas.line((plot.x, y), (plot.right, y), theme.rgb("grid"), canvas.px(width))
-    canvas.line((plot.x, plot.bottom), (plot.right, plot.bottom), theme.rgb("ink"), canvas.px(5))
+        canvas.line((plot.x, y), (plot.right, y), theme.rgb("grid"), canvas.px(STROKE))
+    canvas.line((plot.x, plot.bottom), (plot.right, plot.bottom), theme.rgb("ink"), canvas.px(STROKE))
     windows = ((0.02, 0.5), (0.28, 0.82))
     drawn = []
     for index, item in enumerate(series):
@@ -102,11 +103,11 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     for index, item, xs, ys, _reveal in drawn:
         if index == hero or len(xs) < 2:
             continue
-        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(6))
+        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(STROKE_BOLD))
     for index, item, xs, ys, reveal in drawn:
         if index != hero or len(xs) < 2:
             continue
-        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(8))
+        canvas.polyline(list(zip(xs, ys)), theme.rgb(item["color"]), canvas.px(STROKE_BOLD))
         if reveal > 0.9 and item.get("peakLabel"):
             peak = min(range(len(ys)), key=lambda i: ys[i])
             canvas.glow_circle(xs[peak], ys[peak], canvas.space("md"), theme.rgb(item["color"]), 0.4)
@@ -115,11 +116,10 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     if params.get("xLabel"):
         canvas.draw_text(params["xLabel"], (plot.cx, view.bottom - canvas.space("xs")), role="caption", color=theme.rgb("sub"), anchor="mb")
     if params.get("areaLabel") and progress > 0.62:
-        label = params["areaLabel"]
-        tw = canvas.space("lg") * max(2, len(label))
-        pill_w = min(view.w * 0.72, tw + canvas.px(48))
-        pill_h = canvas.px(56)
-        x = view.cx - pill_w / 2
-        y = view.bottom - pill_h - canvas.px(8)
-        canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
-        canvas.draw_text(label, (view.cx, y + pill_h / 2), role="body", color=canvas.text_on(theme.rgb("ink")), anchor="mm")
+        canvas.draw_pill_label(
+            params["areaLabel"],
+            (view.cx, view.bottom - canvas.space("xs")),
+            role="label",
+            fill=theme.rgba("ink"),
+            anchor="mb",
+        )

@@ -15,8 +15,11 @@
 
 ```bash
 python3 -m pip install -r adapters/python-pillow/requirements.txt
+export REEL_FONT_DIR=/path/to/fonts
 python3 adapters/python-pillow/generate_golden.py
 ```
+
+目录里要有 MiSans 的五档静态文件和 `Geist-VariableFont_wght.ttf`。脚本会核对实际加载的字体文件名。落到 Noto、DejaVu 或其他回退字体时直接退出，不会把回退字体画进样片。`python3 checks/run_all.py` 不生成样片，也不要求本机安装这两套字体。
 
 数据图取动画落定的一帧。等轴排队取队列还在、闸口正在放行的时刻。机制取各自最容易读懂的时刻。昼夜节律用示例里的 `progress` 0.65，太阳停在黄昏附近。
 

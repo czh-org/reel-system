@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .errors import RenderError
 from .io import load_json, repo_root
+from .kit import deep_merge
 
 COLOR_ROLES = (
     "bg",
@@ -157,18 +158,6 @@ def _chain(script: str, fonts: dict) -> list[str]:
             if name not in cleaned:
                 cleaned.append(name)
     return cleaned
-
-
-def deep_merge(base, child):
-    """对象递归合并；数组和标量由子主题整个替换。extends 不进入结果。"""
-    if isinstance(base, dict) and isinstance(child, dict):
-        merged = dict(base)
-        for key, value in child.items():
-            if key == "extends":
-                continue
-            merged[key] = deep_merge(merged[key], value) if key in merged else value
-        return merged
-    return child
 
 
 def load_catalog(root: Path | None = None, extra: list[Path] | None = None) -> dict[str, dict]:

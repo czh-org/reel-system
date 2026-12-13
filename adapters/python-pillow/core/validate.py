@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .canvas import contains_emoji
 from .errors import RenderError
 from .io import load_json, repo_root
+from .kit import contains_emoji, seen_duplicate
 from .theme import COLOR_ROLES
 
 TIER_SECONDS = {"short": 3, "standard": 6, "long": 10}
@@ -101,11 +101,8 @@ def _check_value(value, spec: dict, icons: set[str], path: str) -> None:
         for index, item in enumerate(value):
             _check_value(item, item_spec, icons, f"{path}[{index}]")
             field = spec.get("uniqueField")
-            if field and isinstance(item, dict):
-                marker = item.get(field)
-                if marker in seen:
-                    raise RenderError(f"{path}[{index}].{field} 重复")
-                seen.append(marker)
+            if field and isinstance(item, dict) and seen_duplicate(seen, item.get(field)):
+                raise RenderError(f"{path}[{index}].{field} 重复")
     elif kind == "object":
         if not isinstance(value, dict):
             raise RenderError(f"{path} 必须是对象")

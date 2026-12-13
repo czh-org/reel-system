@@ -162,15 +162,18 @@
         "roles": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["heroNum", "title", "cardTitle", "subtitle", "label", "body", "caption", "numeral"],
+          "required": ["hero", "heroNum", "title", "cardTitle", "section", "subtitle", "label", "body", "caption", "micro", "numeral"],
           "properties": {
+            "hero": { "$ref": "#/$defs/typeRole" },
             "heroNum": { "$ref": "#/$defs/typeRole" },
             "title": { "$ref": "#/$defs/typeRole" },
             "cardTitle": { "$ref": "#/$defs/typeRole" },
+            "section": { "$ref": "#/$defs/typeRole" },
             "subtitle": { "$ref": "#/$defs/typeRole" },
             "label": { "$ref": "#/$defs/typeRole" },
             "body": { "$ref": "#/$defs/typeRole" },
             "caption": { "$ref": "#/$defs/typeRole" },
+            "micro": { "$ref": "#/$defs/typeRole" },
             "numeral": { "$ref": "#/$defs/typeRole" }
           }
         }
