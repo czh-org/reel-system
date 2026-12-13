@@ -321,6 +321,64 @@ class Canvas:
         """胶囊。圆角等于高度的一半。"""
         self.round_rect(box, box[3] / 2, fill=fill, outline=outline, width=width)
 
+    def draw_pill_label(
+        self,
+        text: str,
+        pos: tuple[float, float],
+        *,
+        role: str = "label",
+        fill,
+        text_color: tuple[int, int, int] | None = None,
+        anchor: str = "mm",
+        pad_x: float | None = None,
+        pad_y: float | None = None,
+        outline=None,
+        width: float = 1.0,
+        max_width: float | None = None,
+    ) -> tuple[float, float, float, float]:
+        """按真实字形宽度画一枚胶囊，文字只画一次并光学居中。"""
+        if not text:
+            return (pos[0], pos[1], 0, 0)
+        if contains_emoji(text):
+            raise RenderError(f"镜头 {self.shot_id} 的文字含有表情符号，不能画到画面上")
+        spec = self.theme.role(role)
+        size = max(self.px(self.theme.min_size()), self.px(spec["size"]))
+        weight = int(spec["weight"])
+        if pad_x is None:
+            pad_x = max(self.space("lg"), size * 0.85)
+        if pad_y is None:
+            pad_y = max(self.space("sm"), size * 0.42)
+        lines = self._wrap_lines(text, size, weight, max_width)
+        if lines is None:
+            limit = "未限制" if max_width is None else f"{max_width:.1f}"
+            raise RenderError(
+                f"镜头 {self.shot_id} 的文字在最小字号 {self.theme.min_size()}px 下仍超出可用宽度 {limit}：{text}"
+            )
+        layouts = [self._layout_line(line, size, weight) for line in lines]
+        text_w = max(item[0] for item in layouts) / self.ss
+        text_h = sum(item[1] + item[2] for item in layouts) / self.ss
+        pill_w = text_w + 2 * pad_x
+        pill_h = text_h + 2 * pad_y
+        x, y = pos
+        if anchor[0] == "m":
+            x -= pill_w / 2
+        elif anchor[0] == "r":
+            x -= pill_w
+        if len(anchor) > 1 and anchor[1] == "m":
+            y -= pill_h / 2
+        elif len(anchor) > 1 and anchor[1] == "b":
+            y -= pill_h
+        self.pill((x, y, pill_w, pill_h), fill, outline=outline, width=width)
+        self.draw_text(
+            text,
+            (x + pill_w / 2, y + pill_h / 2),
+            role=role,
+            color=text_color or self.text_on(tuple(fill[:3])),
+            anchor="mm",
+            max_width=max_width,
+        )
+        return (x, y, pill_w, pill_h)
+
     def text_on(self, color: tuple[int, int, int]) -> tuple[int, int, int]:
         """浅色底用深字，深色底用浅字，避免胶囊上的字糊掉。"""
 

@@ -245,15 +245,7 @@ def _micro(canvas, theme, params, progress, view: View) -> None:
         canvas.circle(*board.xy(x, y), board.u(mark - 16), outline=(*lerp_rgb(blob_fill, theme.rgb("highlight"), 0.35), 255), width=board.u(2))
         if index < 2 and progress > 0.4:
             canvas.circle(*board.xy(x, y), board.u(mark + 22), outline=theme.rgb("primary"), width=board.u(5))
-    canvas.pill(
-        (*_offset(board.xy(cx, 1120), -board.u(150), -board.u(28)), board.u(300), board.u(64)),
-        theme.rgba("primary"),
-    )
-    canvas.draw_text(params["caption"], board.xy(cx, 1120), role="subtitle", color=theme.rgb("onColor"), anchor="mm")
-
-
-def _offset(point, dx, dy):
-    return point[0] + dx, point[1] + dy
+    canvas.draw_pill_label(params["caption"], board.xy(cx, 1120), role="label", fill=theme.rgba("primary"), anchor="mm")
 
 
 def _badge(canvas, board, x, y, color, kind: str) -> None:
@@ -272,8 +264,7 @@ def _icon_box(board, x, y, size):
 def _pills(board, y, left, right, left_role, right_role) -> None:
     canvas, theme = board.canvas, board.theme
     for text, role, cx in ((left, left_role, 280), (right, right_role, 780)):
-        canvas.pill((*_offset(board.xy(cx, y), -board.u(120), -board.u(32)), board.u(240), board.u(64)), theme.rgba(role))
-        canvas.draw_text(text, board.xy(cx, y), role="label", color=canvas.text_on(theme.rgb(role)), anchor="mm")
+        canvas.draw_pill_label(text, board.xy(cx, y), role="label", fill=theme.rgba(role), anchor="mm")
 
 
 def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration: float) -> None:

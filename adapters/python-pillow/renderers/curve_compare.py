@@ -7,7 +7,7 @@ import numpy as np
 from core.canvas import Canvas, View
 from core.theme import Theme
 from renderers.common import content_view, legend, span
-from renderers.grid import PILL, STROKE, STROKE_BOLD
+from renderers.grid import STROKE, STROKE_BOLD
 
 
 def _monotone(xs: np.ndarray, ys: np.ndarray, samples: int = 80):
@@ -116,11 +116,10 @@ def render(canvas: Canvas, theme: Theme, params: dict, elapsed: float, duration:
     if params.get("xLabel"):
         canvas.draw_text(params["xLabel"], (plot.cx, view.bottom - canvas.space("xs")), role="caption", color=theme.rgb("sub"), anchor="mb")
     if params.get("areaLabel") and progress > 0.62:
-        label = params["areaLabel"]
-        tw = canvas.space("lg") * max(2, len(label))
-        pill_w = min(view.w * 0.72, tw + canvas.space("xl"))
-        pill_h = canvas.px(PILL)
-        x = view.cx - pill_w / 2
-        y = view.bottom - pill_h - canvas.space("xs")
-        canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
-        canvas.draw_text(label, (view.cx, y + pill_h / 2), role="body", color=canvas.text_on(theme.rgb("ink")), anchor="mm")
+        canvas.draw_pill_label(
+            params["areaLabel"],
+            (view.cx, view.bottom - canvas.space("xs")),
+            role="label",
+            fill=theme.rgba("ink"),
+            anchor="mb",
+        )

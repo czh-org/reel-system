@@ -41,13 +41,7 @@ def _bars(canvas: Canvas, theme: Theme, params: dict, progress: float, view: Vie
             else:
                 canvas.draw_text(bar["finalText"], (slot.cx, y - canvas.space("sm")), role=role, color=theme.rgb("ink"), anchor="mb")
     if params.get("summary") and progress > 0.72 and len(bars) <= 3:
-        text = params["summary"]
-        pill_w = canvas.space("lg") * max(4, len(text)) + canvas.space("lg")
-        pill_h = canvas.space("2xl")
-        x = view.x
-        y = view.y
-        canvas.pill((x, y, pill_w, pill_h), theme.rgba("ink"))
-        canvas.draw_text(text, (x + pill_w / 2, y + pill_h / 2), role="body", color=canvas.text_on(theme.rgb("ink")), anchor="mm")
+        canvas.draw_pill_label(params["summary"], (view.x, view.y), role="label", fill=theme.rgba("ink"), anchor="lt")
 
 
 def _stacked(canvas: Canvas, theme: Theme, params: dict, progress: float, view: View) -> None:
