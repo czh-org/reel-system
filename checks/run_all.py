@@ -91,7 +91,7 @@ SCHEMA_KEYS = {
     "examples",
 }
 TEXT_SUFFIXES = {".md", ".json", ".py", ".svg", ".yml", ".yaml", ".txt", ".js", ".mjs", ".css", ".html"}
-TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE", "VERSION"}
+TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE", "NOTICE", "VERSION"}
 ALLOWED_BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 FORBIDDEN_SUFFIXES = {
     ".mp4",
@@ -1642,8 +1642,11 @@ def main() -> int:
     if version and f"## [{version}]" not in changelog:
         doc_notes.append(f"CHANGELOG.md 缺少与 VERSION {version} 对应的条目")
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8") if (ROOT / "LICENSE").is_file() else ""
-    if "MIT License" not in license_text or "Permission is hereby granted" not in license_text:
-        doc_notes.append("LICENSE 不是可识别的 MIT 文本")
+    if "GNU AFFERO GENERAL PUBLIC LICENSE" not in license_text or "Version 3, 19 November 2007" not in license_text:
+        doc_notes.append("LICENSE 不是可识别的 AGPL-3.0 文本")
+    notice_text = (ROOT / "NOTICE").read_text(encoding="utf-8") if (ROOT / "NOTICE").is_file() else ""
+    if "Copyright (c) 2026 Eric Chu" not in notice_text:
+        doc_notes.append("NOTICE 缺少版权署名或文件不存在")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8") if (ROOT / ".github/workflows/ci.yml").is_file() else ""
     if "ubuntu-latest" not in workflow or "python3 checks/run_all.py" not in workflow:
         doc_notes.append("CI 必须在 ubuntu-latest 上运行 python3 checks/run_all.py")
