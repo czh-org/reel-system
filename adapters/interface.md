@@ -48,7 +48,7 @@
 
 ```json
 {
-  "version": "0.2.2",
+  "version": "0.3.0",
   "mode": "broll",
   "aspect": "9:16",
   "fps": 30,
@@ -87,4 +87,4 @@
 
 ## 参考实现
 
-v0.2 的可运行实现在 [python-pillow](python-pillow/README.md)。其他引擎仍按本契约接入，不要把 Pillow 或 FFmpeg 的私有参数写进主题和场景。
+可运行实现有 [python-pillow](python-pillow/README.md) 和 [html-svg-chrome](html-svg-chrome/README.md)。其他引擎仍按本契约接入，不要把 Pillow 或 FFmpeg 的私有参数写进主题和场景。

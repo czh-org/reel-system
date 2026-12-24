@@ -20,7 +20,7 @@ python3 checks/run_all.py
 | JSON 语法 | 所有 JSON 可解析，且没有重复键 |
 | Schema 关键字 | `schemas/` 只用校验器真正实现的 JSON Schema（JSON 结构约束）关键字 |
 | 受控图标 | `viewBox`、线宽、端点、禁止脚本和外链；清单与 `svg/` 一一对应，且不少于 24 个 |
-| 标准样片 | `golden/` 的两张 WebP 拼版存在、是真实图像，且小于 256 KiB |
+| 标准样片 | `golden/` 的三张 WebP 拼版存在、是真实图像，且小于 256 KiB |
 | 参考适配器 | `adapters/python-pillow` 的核心、渲染器和命令行路径都在 |
 | 栅格字面量 | 用 AST（抽象语法树）扫描 `renderers/`，`px()` 的参数里不能出现数字字面量 |
 | 主题 | 结构、继承、合并后的色彩角色和时长档 |
@@ -30,7 +30,7 @@ python3 checks/run_all.py
 | 合规规则 | 规则包结构；示例文案不得命中严重级别为错误的禁用词 |
 | 场景示例 | 独立 B-roll 与字幕包装都能对上组件参数 |
 | 索引链接 | 全部 Markdown 的内部链接和标题锚点，包括 `INDEX.md` |
-| 文档与工作流 | 中文入口、英文版互链、根目录 `VERSION`，以及更新日志里必须有对应条目；工作流只在 `ubuntu-latest` 上运行本脚本 |
+| 文档与工作流 | 中文入口、英文版互链、根目录 `VERSION`，更新日志里必须有对应条目，`README.md` 和 `README.en.md` 写明的当前版本必须与 `VERSION` 一致；工作流只在 `ubuntu-latest` 上运行本脚本 |
 
 GitHub 工作流见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。它先跑本脚本，再跑参考适配器的短冒烟，仍然只用免费的 `ubuntu-latest`。完整成片不放进工作流。标准样片在 [golden/](../golden/README.md)，单张必须小于 256 KiB。
 

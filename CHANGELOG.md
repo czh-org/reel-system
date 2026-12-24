@@ -17,6 +17,8 @@
 - 许可证由 MIT 改为 [AGPL-3.0](LICENSE)，并提供商业双授权（Dual Licensing，即开源协议之外可另行购买商业授权）。新增根目录 [NOTICE](NOTICE)，版权署名为 `Copyright (c) 2026 Eric Chu`。`v0.2.2` 及更早版本仍按原 MIT License 授权。
 - `specs/DESIGN.md` 补充浅色画布结论条配色与深浅底色平滑过渡两条通用原则。
 - `checks/run_all.py` 将 `.js`、`.mjs`、`.css`、`.html` 纳入文本与路径卫生扫描，并校验 `vox-sand-light` 拼版与适配器中文文档。
+- 把 `README.md`、`README.en.md`、`ROADMAP.md`、`INDEX.md` 和各目录说明中的当前版本、主题、适配器和标准样片描述同步到 `v0.3.0`。
+- `checks/run_all.py` 新增当前版本一致性检查：`README.md` 和 `README.en.md` 写明的当前版本必须与 `VERSION` 一致。
 
 ## [0.2.2] - 2026-12-12
 

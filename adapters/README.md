@@ -2,7 +2,7 @@
 
 [返回总索引](../INDEX.md)
 
-Adapter（适配器）把设计系统交到某个渲染引擎手上。契约写在 [interface.md](interface.md)，不绑定某一种引擎。v0.2 附带一个可运行的参考实现：[python-pillow](python-pillow/README.md)。它只是多种落点中的一种。
+Adapter（适配器）把设计系统交到某个渲染引擎手上。契约写在 [interface.md](interface.md)，不绑定某一种引擎。仓库附带两个可运行的实现：[python-pillow](python-pillow/README.md)（Python + Pillow）和 [html-svg-chrome](html-svg-chrome/README.md)（HTML / SVG + 无头 Chrome）。两者都只是多种落点中的一种。
 
 输入永远是三份已通过校验的数据，外加零个或多个合规包：
 

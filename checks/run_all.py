@@ -1641,6 +1641,18 @@ def main() -> int:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if (ROOT / "CHANGELOG.md").is_file() else ""
     if version and f"## [{version}]" not in changelog:
         doc_notes.append(f"CHANGELOG.md 缺少与 VERSION {version} 对应的条目")
+    current_version_markers = (
+        ("README.md", readme, re.compile(r"当前(?:版本)?是 `v([0-9]+\.[0-9]+\.[0-9]+)`"), "当前版本是 `vX.Y.Z`"),
+        ("README.en.md", english, re.compile(r"[Cc]urrent(?:ly)? (?:version is |is )?v([0-9]+\.[0-9]+\.[0-9]+)"), "currently vX.Y.Z"),
+    )
+    if version:
+        for name, text, pattern, example in current_version_markers:
+            found = pattern.findall(text)
+            if not found:
+                doc_notes.append(f"{name} 需要写明当前版本，例如 {example}")
+            for shown in sorted(set(found)):
+                if shown != version:
+                    doc_notes.append(f"{name} 写的当前版本是 v{shown}，与 VERSION {version} 不一致")
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8") if (ROOT / "LICENSE").is_file() else ""
     if "GNU AFFERO GENERAL PUBLIC LICENSE" not in license_text or "Version 3, 19 November 2007" not in license_text:
         doc_notes.append("LICENSE 不是可识别的 AGPL-3.0 文本")

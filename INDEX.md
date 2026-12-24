@@ -128,7 +128,7 @@
 
 说明见 [assets/icons/README.md](assets/icons/README.md)，清单见 [manifest.json](assets/icons/manifest.json)。
 
-v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`layers`、`check` 仍在，并增加了趋势、状态和科普机制用的线标。完整表见图标说明。
+清单登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`layers`、`check` 仍在，并增加了趋势、状态和科普机制用的线标。完整表见图标说明。
 
 ## 合规
 
@@ -146,7 +146,7 @@ v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`
 | [adapters/README.md](adapters/README.md) | 如何接到 Python、HTML/Web 或 React |
 | [adapters/interface.md](adapters/interface.md) | 输入、B-roll 包、透明叠加和剪辑对照表 |
 | [adapters/html-svg-chrome/README.md](adapters/html-svg-chrome/README.md) | HTML / SVG + 无头 Chrome 适配器 |
-| [adapters/python-pillow/README.md](adapters/python-pillow/README.md) | v0.2 参考渲染适配器 |
+| [adapters/python-pillow/README.md](adapters/python-pillow/README.md) | Python + Pillow 参考渲染适配器 |
 
 ## 示例
 
@@ -160,7 +160,7 @@ v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`
 
 ## 标准样片
 
-说明见 [golden/README.md](golden/README.md)。由参考适配器生成，单文件小于 256 KiB。
+说明见 [golden/README.md](golden/README.md)。前两张由 `python-pillow` 生成，`vox-sand-light` 由 `html-svg-chrome` 生成。单文件小于 256 KiB。
 
 | 文件 | 主题 |
 | --- | --- |
