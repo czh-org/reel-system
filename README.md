@@ -2,7 +2,7 @@
 
 **语言：** [English](README.en.md)
 
-reel-system 是一套讲解类视频的视觉设计系统（Video Design System）。它把讲解画面的颜色、字体、分镜、图标和合规规则放在与渲染器无关的文件里，渲染器按统一的契约读取这些文件。换渲染器时，这些规则不用重写。当前版本是 `v0.2.2`，带一个可运行的 Python 参考适配器和浅色、深色两张标准样片。
+reel-system 是一套讲解类视频的视觉设计系统（Video Design System）。它把讲解画面的颜色、字体、分镜、图标和合规规则放在与渲染器无关的文件里，渲染器按统一的契约读取这些文件。换渲染器时，这些规则不用重写。当前版本是 `v0.3.0`，带三个公开主题、两个可运行的渲染适配器（Python Pillow 与 HTML / SVG + 无头 Chrome）和三张标准样片。
 
 本仓库是公开库，不含特定公司、内部产品、私人信息或密钥。真实品牌色和内部词表只放在本地 `overrides/`，该目录已被 Git 忽略。
 
@@ -19,7 +19,7 @@ reel-system 是一套讲解类视频的视觉设计系统（Video Design System�
 | `compliance/` | 可插拔的合规词表 |
 | `adapters/` | Adapter（适配器）契约，渲染器按它读取以上文件 |
 
-版本号遵循 SemVer（语义化版本），只写在根目录 `VERSION`，当前是 `v0.2.2`。改动通过 PR（拉取请求）合入。标准样片是小于 256 KiB 的 WebP。以后如果需要入库较大的预览图，使用 Git LFS（Git 大文件存储）；`.mp4`、`.mov`、`.webm` 等成片不入库。
+版本号遵循 SemVer（语义化版本），只写在根目录 `VERSION`，当前是 `v0.3.0`。改动通过 PR（拉取请求）合入。标准样片是小于 256 KiB 的 WebP。以后如果需要入库较大的预览图，使用 Git LFS（Git 大文件存储）；`.mp4`、`.mov`、`.webm` 等成片不入库。
 
 ## 校验
 
@@ -27,13 +27,14 @@ reel-system 是一套讲解类视频的视觉设计系统（Video Design System�
 python3 checks/run_all.py
 ```
 
-通过时退出码为 0。参考适配器另有冒烟测试：
+通过时退出码为 0。两个适配器各有冒烟测试：
 
 ```bash
 python3 adapters/python-pillow/smoke_test.py
+node adapters/html-svg-chrome/smoke_test.mjs
 ```
 
-GitHub Actions 在 `ubuntu-latest` 上先运行结构校验，再运行冒烟测试。完整成片不在 CI 中渲染，由本地或外部程序按需生成。标准样片见 [golden/](golden/README.md)，参考适配器的用法见 [adapters/python-pillow](adapters/python-pillow/README.md)。
+`html-svg-chrome` 的冒烟测试需要先在 `adapters/html-svg-chrome/` 运行 `npm install`，并在本机安装 Chrome 或 Chromium 和 FFmpeg。GitHub Actions 在 `ubuntu-latest` 上先运行结构校验，再运行 `python-pillow` 的冒烟测试。完整成片不在 CI 中渲染，由本地或外部程序按需生成。标准样片见 [golden/](golden/README.md)，适配器的用法见 [adapters/python-pillow](adapters/python-pillow/README.md) 和 [adapters/html-svg-chrome](adapters/html-svg-chrome/README.md)。
 
 ## 从哪里读起
 

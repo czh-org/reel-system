@@ -2,7 +2,7 @@
 
 [返回适配器说明](../README.md)
 
-这是 v0.2 的参考渲染 Adapter（适配器）。它用 Python、Pillow、NumPy 和本机 FFmpeg 读取仓库里的主题、组件、场景、受控图标和合规包，画出静帧或短视频。契约仍以 [interface.md](../interface.md) 为准，Pillow 和 FFmpeg 的参数不写进主题或场景。
+这是 Python 参考渲染 Adapter（适配器）。它用 Python、Pillow、NumPy 和本机 FFmpeg 读取仓库里的主题、组件、场景、受控图标和合规包，画出静帧或短视频。契约仍以 [interface.md](../interface.md) 为准，Pillow 和 FFmpeg 的参数不写进主题或场景。
 
 ## 安装
 

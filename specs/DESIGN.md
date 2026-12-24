@@ -12,6 +12,8 @@
 
 浅色根主题 `editorial-light` 的印象是：底为暖白 `#F8F7F4`，字为墨色 `#1F2937`，主色为天蓝 `#0EA5E9`，强调为琥珀 `#F59E0B`。其余角色的精确取值以 [`themes/editorial-light.json`](../themes/editorial-light.json) 为准。`dark-tech` 只替换色彩，继承同一套角色名。
 
+另一个浅色根主题 [`vox-sand-light`](../themes/vox-sand-light.json) 用暖奶白底、沙灰中性层级和暖橙主色，角色名与 `editorial-light` 相同。下文两条浅色画布原则对两个浅色主题都适用。
+
 | 角色 | 用途 |
 | --- | --- |
 | `bg` | 整页背景 |
