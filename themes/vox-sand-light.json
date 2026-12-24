@@ -1,0 +1,249 @@
+{
+  "$schema": "../schemas/theme.schema.json",
+  "id": "vox-sand-light",
+  "extends": null,
+  "name": {
+    "zh": "暖沙编辑浅色",
+    "en": "Vox Sand Light"
+  },
+  "description": {
+    "zh": "暖奶白画布、沙灰层级与暖橙主色，基于 Radix Colors 浅色标尺。适合解释型数据叙事与昼夜过渡画面。",
+    "en": "Warm cream canvas, sand neutrals, and orange primary mapped from Radix Colors. Built for editorial explainer motion."
+  },
+  "fonts": {
+    "cjk": {
+      "family": "MiSans",
+      "fallback": [
+        "Noto Sans CJK SC",
+        "Source Han Sans SC",
+        "sans-serif"
+      ],
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "weightNames": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold",
+        "800": "Heavy"
+      },
+      "files": {
+        "400": "MiSans-Regular.ttf",
+        "500": "MiSans-Medium.ttf",
+        "600": "MiSans-Semibold.ttf",
+        "700": "MiSans-Bold.ttf",
+        "800": "MiSans-Heavy.ttf"
+      }
+    },
+    "latin": {
+      "family": "Geist",
+      "fallback": [
+        "Inter",
+        "DejaVu Sans",
+        "sans-serif"
+      ],
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "weightNames": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold",
+        "800": "Heavy"
+      },
+      "variable": "Geist-VariableFont_wght.ttf"
+    }
+  },
+  "colors": {
+    "bg": "#FAF9F6",
+    "surface": "#F1F0EF",
+    "ink": "#21201C",
+    "sub": "#63635E",
+    "grid": "#DAD9D6",
+    "primary": "#F76B15",
+    "primarySoft": "#FFEFD6",
+    "accent": "#FFC53D",
+    "accentDark": "#AD5700",
+    "accentLight": "#FFF7C2",
+    "neutral": "#8D8D86",
+    "neutralSoft": "#BCBBB5",
+    "neutralSofter": "#E2E1DE",
+    "secondary": "#3E63DD",
+    "positive": "#29A383",
+    "negative": "#E5484D",
+    "tint": "#F9F9F8",
+    "onColor": "#FDFDFC",
+    "highlight": "#FFF7C2"
+  },
+  "typography": {
+    "minSizePx": 24,
+    "roles": {
+      "hero": {
+        "weight": 800,
+        "size": 120,
+        "lineHeight": 1.05,
+        "family": "latin"
+      },
+      "heroNum": {
+        "weight": 800,
+        "size": 104,
+        "lineHeight": 1.05,
+        "family": "latin"
+      },
+      "title": {
+        "weight": 700,
+        "size": 68,
+        "lineHeight": 1.15
+      },
+      "cardTitle": {
+        "weight": 700,
+        "size": 56,
+        "lineHeight": 1.15
+      },
+      "section": {
+        "weight": 600,
+        "size": 48,
+        "lineHeight": 1.25
+      },
+      "subtitle": {
+        "weight": 600,
+        "size": 46,
+        "lineHeight": 1.25
+      },
+      "label": {
+        "weight": 600,
+        "size": 44,
+        "lineHeight": 1.25
+      },
+      "body": {
+        "weight": 500,
+        "size": 42,
+        "lineHeight": 1.4
+      },
+      "caption": {
+        "weight": 500,
+        "size": 30,
+        "lineHeight": 1.35
+      },
+      "micro": {
+        "weight": 500,
+        "size": 24,
+        "lineHeight": 1.35
+      },
+      "numeral": {
+        "weight": 800,
+        "size": 96,
+        "lineHeight": 1.05,
+        "family": "latin"
+      }
+    }
+  },
+  "spacing": {
+    "unit": 8,
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 32,
+    "xl": 48,
+    "2xl": 64
+  },
+  "space": {
+    "unit": 8,
+    "radius": {
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "pill": 999
+    }
+  },
+  "stroke": {
+    "icon": 2,
+    "grid": 1,
+    "emphasis": 2
+  },
+  "motion": {
+    "tiers": {
+      "short": 3,
+      "standard": 6,
+      "long": 10
+    },
+    "easings": {
+      "linear": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "easeOutCubic": [
+        0.33,
+        1,
+        0.68,
+        1
+      ],
+      "easeInOutCubic": [
+        0.65,
+        0,
+        0.35,
+        1
+      ],
+      "easeOutBack": [
+        0.34,
+        1.56,
+        0.64,
+        1
+      ]
+    }
+  },
+  "aspects": {
+    "9:16": {
+      "width": 1080,
+      "height": 1920,
+      "safe": {
+        "top": 0.08,
+        "right": 0.06,
+        "bottom": 0.18,
+        "left": 0.06
+      }
+    },
+    "16:9": {
+      "width": 1920,
+      "height": 1080,
+      "safe": {
+        "top": 0.06,
+        "right": 0.05,
+        "bottom": 0.12,
+        "left": 0.05
+      }
+    },
+    "1:1": {
+      "width": 1080,
+      "height": 1080,
+      "safe": {
+        "top": 0.08,
+        "right": 0.08,
+        "bottom": 0.08,
+        "left": 0.08
+      }
+    },
+    "4:5": {
+      "width": 1080,
+      "height": 1350,
+      "safe": {
+        "top": 0.08,
+        "right": 0.06,
+        "bottom": 0.14,
+        "left": 0.06
+      }
+    }
+  }
+}

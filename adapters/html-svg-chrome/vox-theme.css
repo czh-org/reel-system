@@ -1,0 +1,120 @@
+/* 通用 HTML/SVG 样式层。颜色、字号和间距全部读取主题注入的 --rs-* 变量。 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: var(--rs-canvas-w, 1080px);
+  height: var(--rs-canvas-h, 1920px);
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  background: var(--rs-bg);
+  color: var(--rs-ink);
+  font-family: var(--rs-font-cjk);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.lat {
+  font-family: var(--rs-font-latin);
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+svg.chart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--rs-canvas-w, 1080px);
+  height: var(--rs-canvas-h, 1920px);
+  overflow: visible;
+}
+
+.kicker {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 12px 20px;
+  border-radius: var(--rs-radius-pill, 999px);
+  font-size: var(--rs-size-caption, 30px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--rs-primary-soft);
+  color: var(--rs-ink);
+}
+
+.kicker .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rs-primary);
+  flex: none;
+}
+
+.title {
+  position: absolute;
+  font-size: var(--rs-size-title, 68px);
+  font-weight: var(--rs-weight-title, 700);
+  line-height: var(--rs-lh-title, 1.15);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  color: var(--rs-ink);
+}
+
+.pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: var(--rs-radius-pill, 999px);
+  font-size: var(--rs-size-caption, 30px);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--rs-surface);
+  color: var(--rs-ink);
+  border: 2px solid var(--rs-grid);
+}
+
+/* 浅色画布上使用中性浅色底加深色文字，不用大面积纯黑块。 */
+.takeaway {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: var(--rs-radius-lg, 24px);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--rs-surface);
+  color: var(--rs-ink);
+  border: 2px solid var(--rs-grid);
+}
+
+.takeaway .sep {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rs-primary);
+  flex: none;
+}
+
+.card {
+  position: absolute;
+  border-radius: var(--rs-radius-lg, 24px);
+  background: var(--rs-surface);
+  border: 2px solid var(--rs-grid);
+}

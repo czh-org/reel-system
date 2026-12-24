@@ -27,7 +27,7 @@ Adapter（适配器）把设计系统交到某个渲染引擎手上。契约写�
 
 **Python。** 参考实现见 [python-pillow](python-pillow/README.md)：读入主题、场景、图标目录，逐帧绘制，再调用本机的编码工具。字体从环境变量 `REEL_FONT_CJK`、`REEL_FONT_LATIN` 找，找不到再用主题里的回退家族。不要把编码参数写进场景 Schema。
 
-**HTML / Web，例如 HyperFrames。** 把主题角色变成样式变量，把场景镜头变成时间轴上的节点。页面只引用清单里的 SVG。导出透明叠加时保留透明通道。
+**HTML / Web。** 可运行实现见 [html-svg-chrome](html-svg-chrome/README.md)（无头 Chrome + SVG）；也可接入 HyperFrames 等同类引擎。 把主题角色变成样式变量，把场景镜头变成时间轴上的节点。页面只引用清单里的 SVG。导出透明叠加时保留透明通道。
 
 **React，例如 Remotion。** 用一个主题上下文提供角色色，用场景的 `shots` 或 `cues` 对应组合。组件参数原样传入，不要在前端再放宽字数上限。
 
