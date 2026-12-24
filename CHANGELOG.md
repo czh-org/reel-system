@@ -4,6 +4,19 @@
 
 分类使用：新增、变更、弃用、移除、修复、安全。小节标题带上版本号，避免文档内锚点重复。
 
+## [0.3.0] - 2026-12-24
+
+### 0.3.0 新增
+
+- 公开主题 `vox-sand-light`（`themes/vox-sand-light.json`）：基于 Radix Colors 浅色标尺，暖奶白底、沙灰层级、暖橙主色，字号与安全区对齐既有 Schema。
+- HTML / SVG + 无头 Chrome 适配器（`adapters/html-svg-chrome/`）：将主题角色注入为 CSS 变量，仅使用白名单缓动，合规校验读取 `compliance/` 示例包或 `none`，附 `smoke_test.mjs` 与中文说明。
+- 脱敏标准拼版 `golden/vox-sand-light-contact-sheet.webp`，展示曲线、昼夜过渡、开关机制与双线对比四格 9:16 画面。
+
+### 0.3.0 变更
+
+- `specs/DESIGN.md` 补充浅色画布结论条配色与深浅底色平滑过渡两条通用原则。
+- `checks/run_all.py` 将 `.js`、`.mjs`、`.css`、`.html` 纳入文本与路径卫生扫描，并校验 `vox-sand-light` 拼版与适配器中文文档。
+
 ## [0.2.2] - 2026-12-12
 
 ### 0.2.2 新增

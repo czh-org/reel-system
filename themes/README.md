@@ -8,6 +8,7 @@
 | --- | --- |
 | [editorial-light.json](editorial-light.json) | 浅色编辑感。完整根主题，`extends` 为 `null`。 |
 | [dark-tech.json](dark-tech.json) | 深色技术。继承浅色主题，只替换色彩。 |
+| [vox-sand-light.json](vox-sand-light.json) | 暖沙编辑浅色。基于 Radix Colors 浅色标尺的完整根主题。 |
 
 色彩角色使用驼峰名，例如 `primarySoft`、`onColor`。不要写成带下划线的名字。
 

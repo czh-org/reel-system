@@ -8,6 +8,7 @@
 | --- | --- |
 | [editorial-light-contact-sheet.webp](editorial-light-contact-sheet.webp) | `editorial-light` |
 | [dark-tech-contact-sheet.webp](dark-tech-contact-sheet.webp) | `dark-tech` |
+| [vox-sand-light-contact-sheet.webp](vox-sand-light-contact-sheet.webp) | `vox-sand-light`（`html-svg-chrome` 四格拼版） |
 
 每张图包含：昼夜节律、双曲线对比、倍数柱、堆叠利用率、粒子占比、等轴排队、步骤清单，以及五种机制。底部是受控图标。单文件必须小于 256 KiB，因此用 WebP 存放，不走 Git LFS（Git 大文件存储）。
 
@@ -17,6 +18,7 @@
 python3 -m pip install -r adapters/python-pillow/requirements.txt
 export REEL_FONT_DIR=/path/to/fonts
 python3 adapters/python-pillow/generate_golden.py
+node adapters/html-svg-chrome/generate_golden.mjs
 ```
 
 目录里要有 MiSans 的五档静态文件和 `Geist-VariableFont_wght.ttf`。脚本会核对实际加载的字体文件名。落到 Noto、DejaVu 或其他回退字体时直接退出，不会把回退字体画进样片。`python3 checks/run_all.py` 不生成样片，也不要求本机安装这两套字体。

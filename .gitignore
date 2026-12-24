@@ -66,3 +66,6 @@ previews/
 
 # 日志
 *.log
+
+# Node 依赖
+node_modules/

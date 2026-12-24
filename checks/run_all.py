@@ -90,7 +90,7 @@ SCHEMA_KEYS = {
     "else",
     "examples",
 }
-TEXT_SUFFIXES = {".md", ".json", ".py", ".svg", ".yml", ".yaml", ".txt"}
+TEXT_SUFFIXES = {".md", ".json", ".py", ".svg", ".yml", ".yaml", ".txt", ".js", ".mjs", ".css", ".html"}
 TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "LICENSE", "VERSION"}
 ALLOWED_BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 FORBIDDEN_SUFFIXES = {
@@ -1168,6 +1168,7 @@ def main() -> int:
         "golden/README.md",
         "golden/editorial-light-contact-sheet.webp",
         "golden/dark-tech-contact-sheet.webp",
+        "golden/vox-sand-light-contact-sheet.webp",
     ):
         file = ROOT / name
         if not file.is_file():
@@ -1181,7 +1182,7 @@ def main() -> int:
                 golden_notes.append(f"{name} 不能是 Git LFS 指针")
             if file.stat().st_size > SIZE_LIMIT:
                 golden_notes.append(f"{name} 超过 {SIZE_LIMIT // 1024} KiB")
-    results.append(section("标准样片", golden_notes, "两张双主题拼版均小于 256 KiB"))
+    results.append(section("标准样片", golden_notes, "三张主题拼版均小于 256 KiB"))
 
     adapter_notes: list[str] = []
     adapter_root = ROOT / "adapters" / "python-pillow"
@@ -1620,6 +1621,7 @@ def main() -> int:
         "checks/README.md",
         "golden/README.md",
         "adapters/python-pillow/README.md",
+        "adapters/html-svg-chrome/README.md",
     ]
     for path_rel in chinese_docs:
         file = ROOT / path_rel

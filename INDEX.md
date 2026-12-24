@@ -30,7 +30,8 @@
 │   └── compliance.schema.json
 ├── themes/
 │   ├── editorial-light.json
-│   └── dark-tech.json
+│   ├── dark-tech.json
+│   └── vox-sand-light.json
 ├── components/
 │   ├── curve-compare/
 │   ├── bar-compare/
@@ -44,7 +45,8 @@
 │   ├── none.json
 │   └── example-general-cn.json
 ├── adapters/
-│   └── python-pillow/
+│   ├── python-pillow/
+│   └── html-svg-chrome/
 ├── golden/
 ├── checks/run_all.py
 ├── examples/
@@ -95,6 +97,7 @@
 | --- | --- | --- |
 | `editorial-light` | [editorial-light.json](themes/editorial-light.json) | 浅色编辑感，完整根主题 |
 | `dark-tech` | [dark-tech.json](themes/dark-tech.json) | 深色技术，继承浅色主题 |
+| `vox-sand-light` | [vox-sand-light.json](themes/vox-sand-light.json) | 暖沙编辑浅色，基于 Radix Colors 浅色标尺的独立根主题 |
 
 私有覆盖的教学示例，不在生产目录：[account-override.sample.json](examples/themes/account-override.sample.json)。
 
@@ -140,6 +143,7 @@ v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`
 | --- | --- |
 | [adapters/README.md](adapters/README.md) | 如何接到 Python、HTML/Web 或 React |
 | [adapters/interface.md](adapters/interface.md) | 输入、B-roll 包、透明叠加和剪辑对照表 |
+| [adapters/html-svg-chrome/README.md](adapters/html-svg-chrome/README.md) | HTML / SVG + 无头 Chrome 适配器 |
 | [adapters/python-pillow/README.md](adapters/python-pillow/README.md) | v0.2 参考渲染适配器 |
 
 ## 示例
@@ -160,6 +164,7 @@ v0.2 登记 30 个。原先的 `sun`、`moon`、`clock`、`shield`、`pulse`、`
 | --- | --- |
 | [editorial-light-contact-sheet.webp](golden/editorial-light-contact-sheet.webp) | 浅色编辑感，`9:16` 拼版 |
 | [dark-tech-contact-sheet.webp](golden/dark-tech-contact-sheet.webp) | 深色技术，同一组画面 |
+| [vox-sand-light-contact-sheet.webp](golden/vox-sand-light-contact-sheet.webp) | 暖沙编辑浅色，四格 9:16 拼版 |
 
 ## 校验与协作
 

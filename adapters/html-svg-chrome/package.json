@@ -1,0 +1,14 @@
+{
+  "name": "reel-system-adapter-html-svg-chrome",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "HTML/SVG + Chromium headless adapter for reel-system.",
+  "scripts": {
+    "smoke": "node smoke_test.mjs",
+    "golden": "node generate_golden.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
