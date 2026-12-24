@@ -36,4 +36,10 @@ The GitHub workflow runs the structural check and then this short smoke test on 
 
 ## License
 
-[MIT](LICENSE). The license body stays in the standard English text so hosts can recognize it.
+Copyright (c) 2026 Eric Chu
+
+Starting from v0.3.0, this repository is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Versions v0.2.2 and earlier remain under the MIT License as originally published.
+
+When you use, modify or redistribute this repository under AGPL-3.0, keep the copyright notice and the attribution to Eric Chu. If you modify it and let users interact with it over a network, AGPL-3.0 requires you to offer those users the corresponding source of your modified version.
+
+If you need to use this repository commercially or in closed-source software without the obligations of AGPL-3.0, a separate commercial license is available. Contact [@whereseric](https://github.com/whereseric) on GitHub. See [NOTICE](NOTICE) for the attribution and licensing notice.

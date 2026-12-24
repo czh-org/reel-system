@@ -2,6 +2,7 @@
   "name": "reel-system-adapter-html-svg-chrome",
   "version": "0.3.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "HTML/SVG + Chromium headless adapter for reel-system.",
   "scripts": {

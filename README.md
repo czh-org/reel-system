@@ -45,4 +45,10 @@ GitHub Actions 在 `ubuntu-latest` 上先运行结构校验，再运行冒烟测
 
 ## 许可
 
-[MIT](LICENSE)
+Copyright (c) 2026 Eric Chu
+
+从 `v0.3.0` 起，本仓库采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（AGPL-3.0）授权。`v0.2.2` 及更早版本仍按发布时的 MIT License 授权。
+
+按 AGPL-3.0 使用、修改或再分发本仓库时，请保留版权声明和原作者 Eric Chu 的署名。如果你修改了本仓库，并通过网络向用户提供服务，AGPL-3.0 要求你向这些用户提供修改后的对应源码。
+
+如果不想承担 AGPL-3.0 的义务，可以另行获取商业授权或闭源授权，请通过 GitHub 联系 [@whereseric](https://github.com/whereseric)。署名和授权说明另见 [NOTICE](NOTICE)。

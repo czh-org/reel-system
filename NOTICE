@@ -1,0 +1,14 @@
+reel-system
+Copyright (c) 2026 Eric Chu
+
+Starting from v0.3.0, reel-system is licensed under the GNU Affero General
+Public License, version 3 (AGPL-3.0). See LICENSE for the full license text.
+
+Versions v0.2.2 and earlier remain under the MIT License as originally
+published.
+
+When you redistribute or modify reel-system under AGPL-3.0, keep this
+copyright notice and the attribution to Eric Chu.
+
+For a commercial or closed-source license without the obligations of
+AGPL-3.0, contact Eric Chu (@whereseric on GitHub).

@@ -15,6 +15,7 @@
 ├── ROADMAP.md
 ├── CONTRIBUTING.md
 ├── LICENSE
+├── NOTICE
 ├── SECURITY.md
 ├── AGENTS.md
 ├── specs/
@@ -65,7 +66,8 @@
 | [ROADMAP.md](ROADMAP.md) | 细粒度 SemVer 路线，以及 Spec（规范提案）、Ticket（议题）、Release（发布）三层治理 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 协作、审 PR、加模块 |
 | [SECURITY.md](SECURITY.md) | 如何私下报告漏洞 |
-| [LICENSE](LICENSE) | MIT |
+| [LICENSE](LICENSE) | AGPL-3.0 许可证正文 |
+| [NOTICE](NOTICE) | 版权署名 `Copyright (c) 2026 Eric Chu`，以及商业双授权说明 |
 
 ## 规范
 
